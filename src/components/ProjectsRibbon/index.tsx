@@ -169,8 +169,13 @@ const ProjectsRibbon = () => {
 				// pageWave). Handed over here, with the readiness a page change checks before it drives
 				// that reveal, and not on the frame's load event: under load React does not always
 				// deliver that one, which left a ready ribbon that never rippled.
-				const ribbon = frame.current?.contentWindow as (Window & { hostPageWave?: typeof pageWave }) | null;
+				const ribbon = frame.current?.contentWindow as
+					| (Window & { hostPageWave?: typeof pageWave; requestRender?: () => void })
+					| null;
 				if (ribbon) ribbon.hostPageWave = pageWave;
+				// A page change already waiting on this ribbon has paused it: draw the covered frame
+				// that change opens from, before the frame is shown
+				if (pageWave.active) ribbon?.requestRender?.();
 				frame.current?.setAttribute('data-ready', 'true');
 				frame.current?.setAttribute('data-ribbon-ready', 'true');
 				return;

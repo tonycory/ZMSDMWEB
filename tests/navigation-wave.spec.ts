@@ -128,6 +128,37 @@ test('navigation between Home and Projects ripples the next scene over the page 
 	expect(errors).toEqual([]);
 });
 
+// Protects the first page change of a visit: the ribbon only boots once the homepage's entrance has
+// played, so a visitor who heads to Projects sooner reaches it before it can draw. The page being
+// left is held until it can, and the ripple still plays, rather than the page fading to a ribbon
+// that appears on its own.
+test('an early page change from Home to Projects waits for the ribbon and still ripples', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', error => errors.push(error.message));
+
+	// Leave as soon as the loader has gone, before the ribbon has booted
+	await page.goto('/');
+	await expect(page.locator('html')).not.toHaveAttribute('data-loader-pending', /.*/, {
+		timeout: SCENE_READY_TIMEOUT,
+	});
+	const ribbon = page.locator('iframe[title="Interactive projects"]');
+	await expect(ribbon).not.toHaveAttribute('data-ribbon-ready', 'true', { timeout: 1 });
+	await page.getByRole('link', { name: 'Projects', exact: true }).click();
+
+	// The page change is still under way when the ribbon reports ready, and the ribbon ripples out
+	await expect(ribbon).toHaveAttribute('data-ribbon-ready', 'true', { timeout: SCENE_READY_TIMEOUT });
+	const arriving = await readPageWave(page);
+	expect(arriving.active).toBe(true);
+	expect(arriving.progress).toBeLessThan(1);
+	await expect.poll(async () => (await readPageWave(page)).progress).toBeGreaterThan(arriving.progress);
+
+	// It lands on the projects page
+	await expect(page.locator('html')).not.toHaveAttribute('data-navigation-wave', 'running');
+	await expect(page.locator('header')).toHaveAttribute('data-tone', 'light');
+	await expect.poll(() => readPageWave(page)).toEqual({ active: false, progress: 1, backdropWidth: 0 });
+	expect(errors).toEqual([]);
+});
+
 // Protects phone navigation (crossfade runs and finishes) and the reduced-motion preference
 // (navigation still lands on the page, with no wave started).
 test('mobile navigation completes and reduced motion bypasses the wave', async ({ page }) => {

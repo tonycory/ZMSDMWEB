@@ -36,6 +36,11 @@ const HERO_COVER = '[data-scene-cover]';
 // is over by the time the wave sets off (the page ripple's `start`), but never takes longer than this.
 const SCENE_FADE = 250;
 const SCENE_FADE_MIN = 50;
+// NOTE • The ribbon boots in the background once the homepage's entrance has played, so a visitor
+// who heads to Projects sooner reaches it before it can draw. The page being left is then held
+// until the ribbon reports ready, and ripples away as usual. This is the longest it is held for a
+// ribbon that never does; after it the page just fades, as it did before.
+const RIBBON_BOOT_WAIT = 1500;
 
 // State
 // ------------
@@ -113,19 +118,25 @@ function playSceneReveal(name: string, pathname: string) {
 	ribbonReveal = null;
 	const ribbon = document.querySelector<HTMLElement>(PROJECTS_RIBBON);
 	const toProjects = /^\/projects\/?$/.test(pathname);
-	const drivesRibbon = toProjects && ribbon?.dataset.ribbonReady === 'true';
-	// The old page's frame only serves a scene that is drawing already, and filling the viewport
+	const ribbonReady = () => ribbon?.dataset.ribbonReady === 'true';
+	let drivesRibbon = toProjects && ribbonReady();
+	// A ribbon still booting: the page change waits for it (see RIBBON_BOOT_WAIT)
+	const awaitsRibbon = toProjects && !!ribbon && !drivesRibbon;
+	// The old page's frame only serves a scene that is drawing (or about to), and filling the viewport
 	const scene = toProjects ? ribbon : document.querySelector<HTMLElement>(HERO_COVER)?.parentElement;
-	const sceneReady = toProjects ? drivesRibbon : scene?.dataset.liquidReady === 'true';
+	const sceneReady = toProjects ? drivesRibbon || awaitsRibbon : scene?.dataset.liquidReady === 'true';
 	if (!scene || !sceneReady || !fillsViewport(scene)) pageWave.backdrop = null;
 	const ripple = pageWave.settings ?? readRippleSettings();
 	pageWave.settings = ripple;
 	const fade = Math.max(SCENE_FADE_MIN, Math.min(SCENE_FADE, ripple.start * 1000));
 	ribbonRevealing = false;
-	if (drivesRibbon) {
+	// The ribbon's first frame under the page change must already be covered, so the reveal starts
+	// from nothing whether it sets off now or once the ribbon is ready
+	if (drivesRibbon || awaitsRibbon) {
 		ribbonClock.time = 0;
-		driveRibbon(ripple.start);
+		pageWave.progress = 0;
 	}
+	if (drivesRibbon) driveRibbon(ripple.start);
 
 	const animations = [
 		root.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -140,11 +151,37 @@ function playSceneReveal(name: string, pathname: string) {
 		}),
 	];
 
+	// Hold the page being left, as the transition's own snapshot of it, until the ribbon can draw
+	let stopWaiting = () => {};
+	if (awaitsRibbon && ribbon) {
+		for (const animation of animations) animation.pause();
+		const proceed = () => {
+			stopWaiting();
+			drivesRibbon = ribbonReady();
+			if (drivesRibbon) driveRibbon(ripple.start);
+			else {
+				// No ribbon to ripple: let it appear on its own, uncovered, when it does boot
+				pageWave.backdrop = null;
+				pageWave.progress = 1;
+			}
+			for (const animation of animations) animation.play();
+		};
+		// `data-ready` alone is a ribbon that failed to load: nothing more to wait for
+		const observer = new MutationObserver(proceed);
+		observer.observe(ribbon, { attributes: true, attributeFilter: ['data-ribbon-ready', 'data-ready'] });
+		const deadline = window.setTimeout(proceed, RIBBON_BOOT_WAIT);
+		stopWaiting = () => {
+			observer.disconnect();
+			window.clearTimeout(deadline);
+		};
+	}
+
 	// Runs once, whether the fade finishes, fails, or React cancels the transition
 	let cleaned = false;
 	const cleanup = () => {
 		if (cleaned) return;
 		cleaned = true;
+		stopWaiting();
 		pageWave.reveal = false;
 		// The ribbon's reveal outlives the fade: its tween lets the scene go when it lands
 		if (!drivesRibbon) pageWave.active = false;
