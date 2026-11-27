@@ -6,7 +6,7 @@ import { RIPPLE_CHANGED, RIPPLE_LAND, readRippleSettings, rippleTest } from '@pa
 import { isLoaderPending, LOADER_REVEAL } from '@parts/SiteLoader/events';
 import { MOBILE_COLOUR_DURATION } from '@parts/SiteLoader/mobile-intro';
 import SpecialHeading from '@parts/SpecialHeading';
-import { pageWave } from '@utils/navigationScene';
+import { pageWave, SCENE_HOLD_LIMIT } from '@utils/navigationScene';
 import { splitStega } from '@utils/stega';
 import { useAnimation } from '@utils/useAnimation';
 import Grid from '@waffl';
@@ -385,6 +385,27 @@ const Content = ({ heading, description }: I.ContentProps) => {
 				tl.timeScale(rippleTest.rate);
 				if (rippleTest.hold !== null) holdRipple(rippleTest.hold);
 			}
+			// NOTE • A page change onto a hero whose scene has not drawn yet is held on the page being
+			// left until it has (see SCENE_HOLD_LIMIT). The ripple waits with it, so it sets off over
+			// that page's frame, in a scene that can draw it, rather than opening from the dark cover.
+			let stopSceneWait = () => {};
+			if (ripple && !entered.current && !isLoaderPending() && host.dataset.liquidReady !== 'true') {
+				tl.pause(0);
+				const start = () => {
+					stopSceneWait();
+					// The tuner may be holding the ripple at a point of its own
+					if (heldAt === null && rippleTest.hold === null) tl.play();
+				};
+				const observer = new MutationObserver(() => {
+					if (host.dataset.liquidReady === 'true') start();
+				});
+				observer.observe(host, { attributes: true, attributeFilter: ['data-liquid-ready'] });
+				const deadline = window.setTimeout(start, SCENE_HOLD_LIMIT);
+				stopSceneWait = () => {
+					observer.disconnect();
+					window.clearTimeout(deadline);
+				};
+			}
 			// A held ripple finished at once, as the page is left (see landHeldRipple)
 			const landRipple = () => {
 				if (heldAt === null) return;
@@ -403,6 +424,7 @@ const Content = ({ heading, description }: I.ContentProps) => {
 			const revealLoader = () => replayIntro();
 			window.addEventListener(LOADER_REVEAL, revealLoader);
 			return () => {
+				stopSceneWait();
 				introReplays.delete(host);
 				pageRipples.delete(host);
 				window.removeEventListener(LOADER_REVEAL, revealLoader);

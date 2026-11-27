@@ -6,7 +6,13 @@ import { GlobalContext } from '@parts/Contexts';
 import { isLoaderSettled, LOADER_SETTLED } from '@parts/SiteLoader/events';
 import { mq } from '@tackl';
 import { lockProjectScroll } from '@utils/lockProjectScroll';
-import { fillsViewport, flagSceneReveal, pageWave, releaseNavigationScene } from '@utils/navigationScene';
+import {
+	fillsViewport,
+	flagSceneReveal,
+	pageWave,
+	releaseNavigationScene,
+	SCENE_HOLD_LIMIT,
+} from '@utils/navigationScene';
 import { gsap } from 'gsap';
 import { type ReactNode, use, useEffect, useMemo, useRef, ViewTransition } from 'react';
 import { waveEase } from './easing';
@@ -36,11 +42,6 @@ const HERO_COVER = '[data-scene-cover]';
 // is over by the time the wave sets off (the page ripple's `start`), but never takes longer than this.
 const SCENE_FADE = 250;
 const SCENE_FADE_MIN = 50;
-// NOTE • The ribbon boots in the background once the homepage's entrance has played, so a visitor
-// who heads to Projects sooner reaches it before it can draw. The page being left is then held
-// until the ribbon reports ready, and ripples away as usual. This is the longest it is held for a
-// ribbon that never does; after it the page just fades, as it did before.
-const RIBBON_BOOT_WAIT = 1500;
 
 // State
 // ------------
@@ -118,21 +119,22 @@ function playSceneReveal(name: string, pathname: string) {
 	ribbonReveal = null;
 	const ribbon = document.querySelector<HTMLElement>(PROJECTS_RIBBON);
 	const toProjects = /^\/projects\/?$/.test(pathname);
-	const ribbonReady = () => ribbon?.dataset.ribbonReady === 'true';
-	let drivesRibbon = toProjects && ribbonReady();
-	// A ribbon still booting: the page change waits for it (see RIBBON_BOOT_WAIT)
-	const awaitsRibbon = toProjects && !!ribbon && !drivesRibbon;
-	// The old page's frame only serves a scene that is drawing (or about to), and filling the viewport
+	// The scene the page change opens onto, and whether it is loaded and drawing
 	const scene = toProjects ? ribbon : document.querySelector<HTMLElement>(HERO_COVER)?.parentElement;
-	const sceneReady = toProjects ? drivesRibbon || awaitsRibbon : scene?.dataset.liquidReady === 'true';
-	if (!scene || !sceneReady || !fillsViewport(scene)) pageWave.backdrop = null;
+	const sceneReady = () =>
+		toProjects ? ribbon?.dataset.ribbonReady === 'true' : scene?.dataset.liquidReady === 'true';
+	let drivesRibbon = toProjects && sceneReady();
+	// A scene still loading: the page change waits for it (see SCENE_HOLD_LIMIT)
+	const awaitsScene = !!scene && !sceneReady();
+	// The old page's frame only lines up with a scene that fills the viewport
+	if (!scene || !fillsViewport(scene)) pageWave.backdrop = null;
 	const ripple = pageWave.settings ?? readRippleSettings();
 	pageWave.settings = ripple;
 	const fade = Math.max(SCENE_FADE_MIN, Math.min(SCENE_FADE, ripple.start * 1000));
 	ribbonRevealing = false;
 	// The ribbon's first frame under the page change must already be covered, so the reveal starts
 	// from nothing whether it sets off now or once the ribbon is ready
-	if (drivesRibbon || awaitsRibbon) {
+	if (toProjects && scene) {
 		ribbonClock.time = 0;
 		pageWave.progress = 0;
 	}
@@ -151,28 +153,36 @@ function playSceneReveal(name: string, pathname: string) {
 		}),
 	];
 
-	// Hold the page being left, as the transition's own snapshot of it, until the ribbon can draw
+	// Hold the page being left, as the transition's own snapshot of it, until the scene can draw
 	let stopWaiting = () => {};
-	if (awaitsRibbon && ribbon) {
+	if (awaitsScene && scene) {
 		for (const animation of animations) animation.pause();
+		root.dataset.navigationHeld = 'true';
 		const proceed = () => {
 			stopWaiting();
-			drivesRibbon = ribbonReady();
+			drivesRibbon = toProjects && sceneReady();
 			if (drivesRibbon) driveRibbon(ripple.start);
-			else {
-				// No ribbon to ripple: let it appear on its own, uncovered, when it does boot
+			else if (!sceneReady()) {
+				// No scene to ripple: it appears on its own, from its own cover, if it does load
 				pageWave.backdrop = null;
-				pageWave.progress = 1;
+				if (toProjects) pageWave.progress = 1;
 			}
 			for (const animation of animations) animation.play();
 		};
-		// `data-ready` alone is a ribbon that failed to load: nothing more to wait for
-		const observer = new MutationObserver(proceed);
-		observer.observe(ribbon, { attributes: true, attributeFilter: ['data-ribbon-ready', 'data-ready'] });
-		const deadline = window.setTimeout(proceed, RIBBON_BOOT_WAIT);
+		// The ribbon's `data-ready` alone is one that failed to load: nothing more to wait for.
+		// The hero's flag is also cleared when its scene restarts, which is not it being ready.
+		const observer = new MutationObserver(() => {
+			if (toProjects || sceneReady()) proceed();
+		});
+		observer.observe(scene, {
+			attributes: true,
+			attributeFilter: toProjects ? ['data-ribbon-ready', 'data-ready'] : ['data-liquid-ready'],
+		});
+		const deadline = window.setTimeout(proceed, SCENE_HOLD_LIMIT);
 		stopWaiting = () => {
 			observer.disconnect();
 			window.clearTimeout(deadline);
+			delete root.dataset.navigationHeld;
 		};
 	}
 

@@ -71,6 +71,8 @@ test('navigation between Home and Projects ripples the next scene over the page 
 	expect(captured.lens).toBe('false');
 	expect(captured.header || '').not.toContain('site-header');
 	expect(captured.fades).toBe(0);
+	// The hero has not loaded yet: the ribbon's frame is kept for it to ripple out over once it has
+	expect((await readPageWave(page)).backdropWidth).toBeGreaterThan(0);
 
 	// The transition ends and the header takes the home page's tone
 	await expect(page.locator('html')).not.toHaveAttribute('data-navigation-wave', 'running');
@@ -128,7 +130,7 @@ test('navigation between Home and Projects ripples the next scene over the page 
 	expect(errors).toEqual([]);
 });
 
-// Protects the first page change of a visit: the ribbon only boots once the homepage's entrance has
+// Protects the gate on the first page change of a visit: the ribbon only boots once the homepage's entrance has
 // played, so a visitor who heads to Projects sooner reaches it before it can draw. The page being
 // left is held until it can, and the ripple still plays, rather than the page fading to a ribbon
 // that appears on its own.
@@ -143,10 +145,19 @@ test('an early page change from Home to Projects waits for the ribbon and still 
 	});
 	const ribbon = page.locator('iframe[title="Interactive projects"]');
 	await expect(ribbon).not.toHaveAttribute('data-ribbon-ready', 'true', { timeout: 1 });
+	// Note the cursor the moment the page change is held for the ribbon
+	await page.evaluate(() => {
+		const root = document.documentElement;
+		new MutationObserver(() => {
+			if (root.dataset.navigationHeld) root.dataset.testHeldCursor = getComputedStyle(root).cursor;
+		}).observe(root, { attributes: true, attributeFilter: ['data-navigation-held'] });
+	});
 	await page.getByRole('link', { name: 'Projects', exact: true }).click();
 
 	// The page change is still under way when the ribbon reports ready, and the ribbon ripples out
 	await expect(ribbon).toHaveAttribute('data-ribbon-ready', 'true', { timeout: SCENE_READY_TIMEOUT });
+	await expect(page.locator('html')).toHaveAttribute('data-test-held-cursor', 'progress');
+	await expect(page.locator('html')).not.toHaveAttribute('data-navigation-held', /.*/);
 	const arriving = await readPageWave(page);
 	expect(arriving.active).toBe(true);
 	expect(arriving.progress).toBeLessThan(1);

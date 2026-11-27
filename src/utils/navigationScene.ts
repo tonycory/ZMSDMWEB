@@ -6,6 +6,12 @@ import { mq } from '@tackl';
 // Constants
 // ------------
 const NAVIGATION_RECOVERY_TIMEOUT = 10_000;
+// NOTE • A page change onto the homepage or the projects page waits for that scene to be loaded
+// and drawing before its ripple sets off: the page being left is held on screen, with a loading
+// cursor (data-navigation-held, see _page-transitions.scss), so the wave always plays whole rather
+// than the page fading to a scene that turns up later. This is the longest it waits for a scene
+// that never loads; after it the page changes without the ripple.
+export const SCENE_HOLD_LIMIT = 8000;
 
 // State
 // ------------
@@ -108,7 +114,9 @@ export function prepareNavigationScene(href: string) {
 export function waitForNavigationScene(signal: AbortSignal) {
 	const root = document.documentElement;
 
-	const paused = () => root.matches('[data-navigation-pending], [data-navigation-wave]');
+	// A page change held for its scene is waiting on this very work, and nothing is moving for it to disturb
+	const paused = () =>
+		root.matches('[data-navigation-pending], [data-navigation-wave]') && !root.hasAttribute('data-navigation-held');
 	if (signal.aborted || !paused()) return Promise.resolve();
 
 	return new Promise<void>(resolve => {
@@ -123,7 +131,7 @@ export function waitForNavigationScene(signal: AbortSignal) {
 
 		observer.observe(root, {
 			attributes: true,
-			attributeFilter: ['data-navigation-pending', 'data-navigation-wave'],
+			attributeFilter: ['data-navigation-pending', 'data-navigation-wave', 'data-navigation-held'],
 		});
 		signal.addEventListener('abort', finish, { once: true });
 	});
