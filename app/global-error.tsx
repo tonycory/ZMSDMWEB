@@ -4,7 +4,7 @@
 // ------------
 import Favicons from '@parts/Favicons';
 import StatusPage, { actionClass } from '@parts/StatusPage';
-import { ppNeueMontreal, sequel } from '@theme/fonts';
+import { fontClassNames } from '@theme/fonts';
 import { useEffect } from 'react';
 
 // Styles + Interfaces
@@ -33,7 +33,7 @@ const GlobalError = ({ error, retry }: GlobalErrorProps) => {
 
 	// Render
 	return (
-		<html lang='en' className={`${ppNeueMontreal.variable} ${sequel.variable}`}>
+		<html lang='ru' className={fontClassNames}>
 			<head>
 				<Favicons />
 			</head>

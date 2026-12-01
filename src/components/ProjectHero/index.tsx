@@ -41,7 +41,7 @@ const ProjectHero = ({ project, preview = false }: ProjectHeroProps) => (
 
 		<div className={s.copy} data-project-hero-copy>
 			<div className={s.label}>
-				<SpecialHeading text='Case Study' tag='p' />
+				<SpecialHeading text='Кейс' tag='p' />
 			</div>
 			<h1 id={preview ? undefined : 'project-title'} className={s.title} data-type='displayL'>
 				{preview ? (

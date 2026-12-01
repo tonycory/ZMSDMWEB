@@ -19,14 +19,14 @@ const ProjectOverview = ({ overview, eyebrow }: ProjectOverviewProps) => (
 		<div className={s.heading}>
 			{eyebrow && <SpecialHeading text={eyebrow} tag='h1' />}
 			<h2 id='project-overview-title' data-type='displayL'>
-				<span>Project</span>
+				<span>О</span>
 				<br />
-				Overview
+				проекте
 			</h2>
 		</div>
 		<div className={s.content} data-objectives-layout>
 			<div className={s.label} data-objectives-label>
-				<SpecialHeading text='Objectives' tag='h3' />
+				<SpecialHeading text='Задача' tag='h3' />
 			</div>
 			<div className={s.details}>
 				<div className={s.objectives} data-type='bodyL'>
@@ -39,7 +39,7 @@ const ProjectOverview = ({ overview, eyebrow }: ProjectOverviewProps) => (
 					))}
 				</div>
 				<div className={s.group} data-kind='deliverables'>
-					<h3 data-type='bodyM'>Deliverables</h3>
+					<h3 data-type='bodyM'>Формат</h3>
 					<ul className={s.deliverables} data-type='bodyM'>
 						{overview.deliverables.map(item => (
 							<li key={item}>{item}</li>
@@ -121,13 +121,13 @@ const ProjectOverview = ({ overview, eyebrow }: ProjectOverviewProps) => (
 					>
 						<span className={s.websiteFill} aria-hidden='true' />
 						<span className={s.websiteInner}>
-							<span className={s.websiteText}>View Website</span>
+							<span className={s.websiteText}>Открыть сайт</span>
 						</span>
 						<span className={s.srOnly}> (opens in a new tab)</span>
 					</a>
 				) : (
 					<button className={s.website} data-type='bodyS' type='button' disabled>
-						View Website
+						Открыть сайт
 					</button>
 				)}
 			</div>

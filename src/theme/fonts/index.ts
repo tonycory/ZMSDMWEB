@@ -5,42 +5,48 @@ import { toVarRefs } from '@theme/cssVariables';
 import localFont from 'next/font/local';
 import { fontFamilies, fontWeights } from './values';
 
-// SECTION • Local font configuration
-export const ppNeueMontreal = localFont({
-	src: [
-		{
-			path: './pp-neue-montreal/light.woff2',
-			weight: '300',
-			style: 'normal',
-		},
-		{
-			path: './pp-neue-montreal/book.woff2',
-			weight: '400',
-			style: 'normal',
-		},
-		{
-			path: './pp-neue-montreal/medium.woff2',
-			weight: '500',
-			style: 'normal',
-		},
-	],
+// SECTION • Local font configuration
+// NOTE • Замескино: Inter (текст) и Unbounded (заголовки), SIL OFL.
+// Файлы — те же подмножества Google Fonts, что на стейдже v08. next/font/local
+// не принимает unicode-range, поэтому латиница и кириллица — два семейства,
+// а стек в values.ts ставит кириллицу первой: браузер берёт глиф из первого
+// семейства, где он есть.
+export const interCyrillic = localFont({
+	src: [{ path: './inter/cyrillic.woff2', weight: '300 700', style: 'normal' }],
 	display: 'swap',
-	variable: '--pp-neue-montreal',
+	variable: '--inter-cyrillic',
 	preload: true,
+	fallback: ['Arial', 'sans-serif'],
 });
 
-export const sequel = localFont({
-	src: [
-		{
-			path: './sequel/65.woff2',
-			weight: '400',
-			style: 'normal',
-		},
-	],
+export const interLatin = localFont({
+	src: [{ path: './inter/latin.woff2', weight: '300 700', style: 'normal' }],
 	display: 'swap',
-	variable: '--sequel',
+	variable: '--inter-latin',
 	preload: true,
+	fallback: ['Arial', 'sans-serif'],
 });
+
+export const unboundedCyrillic = localFont({
+	src: [{ path: './unbounded/cyrillic.woff2', weight: '400 900', style: 'normal' }],
+	display: 'swap',
+	variable: '--unbounded-cyrillic',
+	preload: true,
+	fallback: ['Arial', 'sans-serif'],
+});
+
+export const unboundedLatin = localFont({
+	src: [{ path: './unbounded/latin.woff2', weight: '400 900', style: 'normal' }],
+	display: 'swap',
+	variable: '--unbounded-latin',
+	preload: true,
+	fallback: ['Arial', 'sans-serif'],
+});
+
+// NOTE • Классы для <html> во всех корневых раскладках
+export const fontClassNames = [interCyrillic, interLatin, unboundedCyrillic, unboundedLatin]
+	.map(font => font.variable)
+	.join(' ');
 
 // SECTION • Raw Values
 // NOTE • Re-exported so existing @theme/fonts imports keep working

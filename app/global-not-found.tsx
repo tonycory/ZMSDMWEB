@@ -2,7 +2,7 @@
 // ------------
 import Favicons from '@parts/Favicons';
 import NotFoundScene from '@parts/NotFoundScene';
-import { ppNeueMontreal, sequel } from '@theme/fonts';
+import { fontClassNames } from '@theme/fonts';
 import type { Metadata } from 'next';
 import '@css/tokens.css';
 import '@css/global.scss';
@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: 'Page not found — Joe Ben Taylor' }
 export default function GlobalNotFound() {
 	// Render
 	return (
-		<html lang='en' className={`${ppNeueMontreal.variable} ${sequel.variable}`}>
+		<html lang='ru' className={fontClassNames}>
 			<head>
 				<Favicons />
 			</head>

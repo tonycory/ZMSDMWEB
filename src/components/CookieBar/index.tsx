@@ -37,16 +37,16 @@ import s from './styles.module.scss';
 // ------------
 const CATEGORIES: Record<I.ConsentCategory, { label: string; description: string }> = {
 	necessary: {
-		label: 'Necessary',
-		description: 'Required for the site to work properly. Always on.',
+		label: 'Необходимые',
+		description: 'Без них сайт не работает. Включены всегда.',
 	},
 	analytics: {
-		label: 'Analytics',
-		description: 'Helps me understand how visitors use the site.',
+		label: 'Аналитика',
+		description: 'Помогают понять, как посетители пользуются сайтом.',
 	},
 	marketing: {
-		label: 'Calendar',
-		description: 'Allow the embedded Cal.com booking calendar.',
+		label: 'Встроенные виджеты',
+		description: 'Сторонние встраивания на страницах сайта.',
 	},
 };
 
@@ -91,7 +91,7 @@ const expireCookies = (): void => {
 // ------------
 const CookieBar = ({
 	title = 'Cookies',
-	message = 'I use essential cookies to run this website and optional cookies for analytics and the booking calendar.',
+	message = 'Сайт использует необходимые cookie, а с вашего согласия — ещё и для аналитики.',
 	privacyHref = '/cookies',
 	className,
 }: I.CookieBarProps) => {
@@ -253,7 +253,7 @@ const CookieBar = ({
 				</p>
 				{!isChoosing && (
 					<button data-type='captionS' type='button' className={s.link} onClick={() => setIsChoosing(true)}>
-						Let me choose
+						Выбрать самому
 					</button>
 				)}
 			</div>
@@ -292,7 +292,7 @@ const CookieBar = ({
 
 			<div className={s.actions}>
 				<button data-type='bodyS' type='button' onClick={() => commit(allConsent())}>
-					Accept All
+					Принять все
 				</button>
 
 				{isChoosing ? (
@@ -301,7 +301,7 @@ const CookieBar = ({
 					</button>
 				) : (
 					<button data-type='bodyS' type='button' onClick={() => commit(noConsent())}>
-						Accept Necessary
+						Только необходимые
 					</button>
 				)}
 			</div>

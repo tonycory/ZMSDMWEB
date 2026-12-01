@@ -146,28 +146,32 @@ const Header = () => {
 							<span />
 						</div>
 					)}
-					<nav className={s.left} aria-label='Homepage navigation'>
-						<Link href='/' aria-label='Go to home page' onNavigate={() => prepareNavigationScene('/')}>
+					<nav className={s.left} aria-label='На главную'>
+						<Link
+							href='/'
+							aria-label='Замескино, на главную'
+							onNavigate={() => prepareNavigationScene('/')}
+						>
 							<Logo className={s.logo} />
 						</Link>
 
 						<div>
-							<em data-type='captionS'>Available for hire</em>
-							<span data-type='captionS'>Based in Doncaster, UK</span>
+							<em data-type='captionS'>Принимаем проекты</em>
+							<span data-type='captionS'>Калининград</span>
 						</div>
 					</nav>
 
-					<nav className={s.right} aria-label='Page navigation'>
+					<nav className={s.right} aria-label='Разделы'>
 						<button
 							type='button'
-							aria-label='Open Profile'
+							aria-label='Открыть раздел «Студия»'
 							aria-haspopup='dialog'
 							aria-expanded={profileOpen}
 							aria-controls='profile-panel'
 							onClick={() => setProfileOpen(true)}
 							data-type='bodyS'
 						>
-							Profile
+							Студия
 						</button>
 						<Link
 							href='/projects'
@@ -180,17 +184,17 @@ const Header = () => {
 							aria-current={/^\/projects\/?$/.test(pathname) ? 'page' : undefined}
 							data-type='bodyS'
 						>
-							Projects
+							Работы
 						</Link>
 						<button
 							type='button'
-							aria-label='Open Booking Form'
+							aria-label='Открыть форму заявки'
 							aria-haspopup='dialog'
 							aria-expanded={contactOpen}
 							onClick={() => setContactOpen(true)}
 							data-type='bodyS'
 						>
-							Let's Talk
+							Обсудить проект
 						</button>
 					</nav>
 				</header>

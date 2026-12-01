@@ -26,8 +26,8 @@ const LogoMarquee = ({ logos }: I.LogoMarqueeProps) => {
 	return (
 		<section className={s.marquee} data-logo-marquee>
 			<h2 data-type='captionL'>
-				<span className={s.desktopLabel}>Trusted by</span>
-				<span className={s.mobileLabel}>Clients include</span>
+				<span className={s.desktopLabel}>С нами работали</span>
+				<span className={s.mobileLabel}>С нами работали</span>
 			</h2>
 
 			<ul className={s.track} data-logo-track>

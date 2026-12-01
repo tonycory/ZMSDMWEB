@@ -222,7 +222,7 @@ const About = ({ paragraphs, images }: { paragraphs: string[]; images: AboutImag
 			<div className={s.copy}>
 				<Grid columnsDesktop={8}>
 					<Col l='1/4' className={s.heading}>
-						<SpecialHeading text='About' revealOnView />
+						<SpecialHeading text='Как работаем' revealOnView />
 					</Col>
 					<Col l='4/9' className={s.text} data-about-text>
 						{paragraphs.map(paragraph => (

@@ -24,13 +24,13 @@ const Introduction = ({ eyebrow, titleLines, paragraphs }: IntroductionProps) =>
 					<SpecialHeading tag='h2' text={eyebrow} revealOnOpen />
 					<Title lines={titleLines} />
 
-					<em data-type='bodyM'>Scroll</em>
+					<em data-type='bodyM'>Листайте</em>
 				</Col>
 			</Grid>
 
 			<Grid columnsDesktop={8}>
 				<Col as='div' l='1/4' className={s.heading}>
-					<SpecialHeading tag='h2' text='Introduction' revealOnView />
+					<SpecialHeading tag='h2' text='Кто мы' revealOnView />
 				</Col>
 
 				<Col as='div' l='4/9' className={s.text}>

@@ -131,17 +131,17 @@ const SiteLoader = () => {
 						<defs>
 							<g id={ids.joe} data-letters='joe'>
 								{JOE.letters.map(d => (
-									<path key={d} d={d} vectorEffect='non-scaling-stroke' />
+									<path key={d} d={d} fillRule='evenodd' vectorEffect='non-scaling-stroke' />
 								))}
 							</g>
 							<g id={ids.ben} data-letters='ben'>
 								{BEN.letters.map(d => (
-									<path key={d} d={d} vectorEffect='non-scaling-stroke' />
+									<path key={d} d={d} fillRule='evenodd' vectorEffect='non-scaling-stroke' />
 								))}
 							</g>
 							<g id={ids.logo}>
 								{LOGO.letters.map(d => (
-									<path key={d} d={d} vectorEffect='non-scaling-stroke' />
+									<path key={d} d={d} fillRule='evenodd' vectorEffect='non-scaling-stroke' />
 								))}
 							</g>
 							{cutIds.map(cutId => (

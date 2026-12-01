@@ -24,6 +24,8 @@ import s from './styles.module.scss';
 // NOTE • Link targets come from Sanity's Global settings (ContactContext);
 // the icon artwork is fixed, so only platforms with an icon are shown
 const ICONS = {
+	telegram: { label: 'Telegram', width: 24, height: 24 },
+	phone: { label: '+7 911 498 85 55', width: 24, height: 24 },
 	linkedin: { label: 'Linkedin', width: 24, height: 24 },
 	dribbble: { label: 'Dribbble', width: 24, height: 24 },
 	github: { label: 'Github', width: 24.15, height: 23.4298 },
@@ -33,7 +35,7 @@ const ICONS = {
 
 type IconName = keyof typeof ICONS;
 
-const RESUME_FILENAME = 'Joe Ben Taylor Resume.pdf';
+const RESUME_FILENAME = 'Замескино.pdf';
 
 // Range of the title lines' --tfw-fill and --hover-fill
 const TITLE_FILL_START = -16;
@@ -81,7 +83,9 @@ const toLinks = ({ socials, resumeUrl, email }: ContactDetails) =>
 					},
 				]
 			: []),
-		{ icon: 'email', href: `mailto:${email}` },
+		// NOTE • Замескино: почты на стейдже нет — без адреса ссылку не показываем; телефон — со стейджа
+		...(email ? [{ icon: 'email', href: `mailto:${email}` }] : []),
+		{ icon: 'phone', href: 'tel:+79114988555' },
 	].map(link => ({ ...link, ...ICONS[link.icon as IconName], icon: link.icon as IconName }));
 
 // Component
@@ -264,12 +268,12 @@ const CallToAction = () => {
 			const now = new Date();
 			setTime(
 				new Intl.DateTimeFormat('en-GB', {
-					timeZone: 'Europe/London',
+					timeZone: 'Europe/Kaliningrad',
 					hour: '2-digit',
 					minute: '2-digit',
 				}).format(now)
 			);
-			setYear(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric' }).format(now));
+			setYear(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kaliningrad', year: 'numeric' }).format(now));
 		};
 
 		update();
@@ -351,23 +355,18 @@ const CallToAction = () => {
 	// Render
 	return (
 		<section ref={sectionRef} className={s.jacket} data-connect data-state='loading' aria-label='Connect'>
-			<canvas
-				ref={canvasRef}
-				className={s.canvas}
-				role='img'
-				aria-label='A portrait formed from blue digital rain'
-			/>
+			<canvas ref={canvasRef} className={s.canvas} role='img' aria-label='Портрет из цифрового дождя' />
 			<div className={s.top}>
-				<SpecialHeading text='Connect' revealOnView />
+				<SpecialHeading text='Связаться' revealOnView />
 				<div className={s.details}>
 					<div className={s.location} data-type='bodyL'>
-						<p>Doncaster</p>
+						<p>Калининград</p>
 						<div className={s.locationMeta}>
-							<p>United Kingdom</p>
-							<time title='Current time in Doncaster'>{time || '—'}</time>
+							<p>Россия</p>
+							<time title='Время в Калининграде'>{time || '—'}</time>
 						</div>
 					</div>
-					<nav className={s.links} aria-label='Connect with Joe'>
+					<nav className={s.links} aria-label='Связаться с Замескино'>
 						{links.map(link => (
 							<a
 								key={link.icon}
@@ -405,20 +404,20 @@ const CallToAction = () => {
 						onClick={() => setContactOpen(true)}
 					>
 						<span className={s.titleLine} data-connect-line>
-							Ready?
+							Обсудим
 						</span>
 						<span className={s.titleLine} data-connect-line>
-							Let’s grow.
+							ваш проект?
 						</span>
 					</button>
 					<div className={s.smallPrint} data-type='bodyS'>
-						<p>Proof that everyone scrolls</p>
+						<p>Замескино — кино для брендов</p>
 						<div className={s.legal}>
 							<a href='/cookies' data-cursor-soft>
 								Cookies
 							</a>
 							<a href='/terms-privacy' data-cursor-soft>
-								Terms &amp; Privacy
+								Политика
 							</a>
 							<a href='/llms' data-cursor-soft>
 								LLMs
@@ -428,8 +427,8 @@ const CallToAction = () => {
 				</div>
 				<div className={s.timeline} data-type='bodyS' data-connect-copyright>
 					<span>
-						<span className={s.yearText}>1995</span>
-						{Array.from('1995'.matchAll(/\d/g), match => (
+						<span className={s.yearText}>2006</span>
+						{Array.from('2006'.matchAll(/\d/g), match => (
 							<span className={s.digitClip} key={match.index} aria-hidden='true'>
 								<span data-year-digit>{match[0]}</span>
 							</span>

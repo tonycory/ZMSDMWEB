@@ -84,7 +84,7 @@ const GlobeMap = () => {
 			<canvas
 				className={s.canvas}
 				role='img'
-				aria-label='Interactive globe showing Doncaster, United Kingdom. Drag or use arrow keys to explore; press Home to return.'
+				aria-label='Глобус с отметкой Калининграда. Потяните или нажмите стрелки, чтобы повернуть; Home — вернуть на место.'
 				tabIndex={0}
 			/>
 			<span
@@ -101,7 +101,7 @@ const GlobeMap = () => {
 				}
 			/>
 			<span className={s.fallback} role='status'>
-				Doncaster, United Kingdom
+				Калининград, Россия
 			</span>
 		</div>
 	);

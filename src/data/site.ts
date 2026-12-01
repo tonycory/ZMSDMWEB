@@ -152,12 +152,13 @@ export const fallbackSettings: SiteSettings = {
 	knowsAbout: [...profile.knowsAbout],
 	seo: null,
 	email: profile.email,
-	bookingLink: 'joebentaylor/30min',
+	bookingLink: '',
 	location: { ...profile.location },
 	socials: profile.sameAs.map(url => ({ platform: platformOf(url), url })),
 	businessName: profile.business.name,
 	companyNumber: profile.business.companyNumber,
-	resumeUrl: '/downloads/joe-ben-taylor-resume.pdf',
+	// NOTE • Замескино: резюме нет; null в данных берётся отсюда же, поэтому null и здесь
+	resumeUrl: null,
 };
 
 export const toContact = ({ email, bookingLink, socials, resumeUrl }: SiteSettings): ContactDetails => ({

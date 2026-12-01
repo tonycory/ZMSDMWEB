@@ -105,7 +105,7 @@ const Services = ({ intro, services }: ServicesProps) => {
 		<section ref={sectionRef} className={s.jacket} data-services aria-label='Services'>
 			<Grid columnsDesktop={8}>
 				<Col l='1/4' className={s.heading}>
-					<SpecialHeading text='Services' revealOnView />
+					<SpecialHeading text='Что снимаем' revealOnView />
 				</Col>
 				<Col l='4/9'>
 					<p className={s.intro} data-type='bodyL' data-services-intro>

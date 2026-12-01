@@ -483,7 +483,7 @@ const ProfileReveal = ({ children, profile, project }: I.ProfileRevealProps) => 
 							ref={closeRef}
 							type='button'
 							className={s.closeButton}
-							aria-label={isProject ? 'Close project' : 'Close profile'}
+							aria-label={isProject ? 'Закрыть кейс' : 'Закрыть раздел «Студия»'}
 							data-cursor-sticky
 							onClick={close}
 						>
@@ -512,7 +512,7 @@ const ProfileReveal = ({ children, profile, project }: I.ProfileRevealProps) => 
 			<button
 				type='button'
 				className={s.overlay}
-				aria-label={isProject ? 'Close project backdrop' : 'Close profile backdrop'}
+				aria-label={isProject ? 'Закрыть кейс' : 'Закрыть раздел «Студия»'}
 				aria-hidden='true'
 				tabIndex={-1}
 				disabled={!isOpen}

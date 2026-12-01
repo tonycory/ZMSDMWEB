@@ -96,7 +96,7 @@ const Reviews = ({ reviews }: { reviews: Review[] }) => {
 					<button
 						type='button'
 						onClick={() => navigate(1)}
-						aria-label='Next review'
+						aria-label='Следующий отзыв'
 						data-cursor-sticky
 						aria-controls='profile-review-slides'
 					>

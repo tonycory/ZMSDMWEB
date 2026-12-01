@@ -10,17 +10,23 @@
 // name, value is the CSS variable it exposes on <html>. Add new fonts here
 // and reference their variable in the font stacks below.
 export const fontVariables = {
-	ppNeueMontreal: '--pp-neue-montreal',
+	interCyrillic: '--inter-cyrillic',
+	interLatin: '--inter-latin',
+	unboundedCyrillic: '--unbounded-cyrillic',
+	unboundedLatin: '--unbounded-latin',
 };
+
+const INTER = 'var(--inter-cyrillic), var(--inter-latin), Arial, sans-serif';
+const UNBOUNDED = 'var(--unbounded-cyrillic), var(--unbounded-latin), Arial, sans-serif';
 
 // SECTION • Raw Font Stacks
 // NOTE • Emitted as --font-{key} on :root in the generated tokens.css.
 // Local font variables are set on <html> by next/font (see app/(site)/layout.tsx).
 export const fontFamilies = {
-	heading: `var(--sequel), Arial, sans-serif`,
-	body: `var(--pp-neue-montreal), Arial, sans-serif`,
-	mono: `var(--pp-neue-montreal), Arial, sans-serif`,
-	script: `var(--pp-neue-montreal), Arial, sans-serif`,
+	heading: UNBOUNDED,
+	body: INTER,
+	mono: INTER,
+	script: INTER,
 	// NOTE • A system stack — no font download (used by the CookieBar heading)
 	serif: `Georgia, 'Times New Roman', serif`,
 };

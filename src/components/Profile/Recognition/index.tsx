@@ -96,7 +96,7 @@ const Recognition = ({ intro, outro, awards }: { intro: string; outro: string; a
 			<div className={s.stage} data-recognition-stage>
 				<div className={s.copy} data-recognition-copy='intro'>
 					<h2 data-type='titleL' id='recognition-title' className={s.title}>
-						Recognition
+						Нам доверяют
 					</h2>
 					<p data-type='bodyL' className={s.text}>
 						{intro}

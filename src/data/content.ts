@@ -141,9 +141,13 @@ const toAboutImage = ({ src, alt, hotspot }: RawImage): AboutImage => ({
 });
 
 // NOTE • Cropped server-side around the hotspot — the WebGL spiral can't use object-position
+// NOTE • Замескино: локальный файл (путь от корня) идёт как есть — next/image
+// не пускает query-строку к локальным картинкам, а резать её некому
 const toPoster = ({ src, alt, hotspot }: RawImage): ProfileImage => ({
 	alt: alt ?? '',
-	src: `${src}?w=${POSTER_SIZE.width}&h=${POSTER_SIZE.height}&fit=crop&crop=focalpoint&fp-x=${hotspot?.x ?? CENTRE}&fp-y=${hotspot?.y ?? CENTRE}&fm=jpg&q=85`,
+	src: src.startsWith('/')
+		? src
+		: `${src}?w=${POSTER_SIZE.width}&h=${POSTER_SIZE.height}&fit=crop&crop=focalpoint&fp-x=${hotspot?.x ?? CENTRE}&fp-y=${hotspot?.y ?? CENTRE}&fm=jpg&q=85`,
 });
 
 const OPAQUE = 1;
@@ -335,7 +339,8 @@ export const getProject = async (slug: string): Promise<Project | null> => {
 		description: project.description || projectDummy.description,
 		hero: { src: project.hero?.src || PLACEHOLDER_IMAGE, alt: project.hero?.alt || project.title },
 		caseBuilder: caseBuilder.length ? caseBuilder : projectDummy.caseBuilder,
-		review: project.review?.quote ? withQuoteMarks(project.review) : projectDummy.review,
+		// NOTE • Замескино: без отзыва блок не показываем — чужой образец отзыва не подставляется
+		review: project.review?.quote ? withQuoteMarks(project.review) : null,
 		overview: {
 			objectives: objectives.length ? objectives : projectDummy.objectives,
 			deliverables: deliverables.length ? deliverables : projectDummy.deliverables,

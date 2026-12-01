@@ -23,10 +23,10 @@ import s from './styles.module.scss';
 // ------------
 // NOTE • The project modal's ending — it invites a conversation instead of the next case study
 // NOTE • Two lines, as on the profile's call to action
-const CONTACT_LINES = ['Ready?', 'Let’s grow.'];
+const CONTACT_LINES = ['Обсудим', 'ваш проект?'];
 
 // Text the glyph-rain footer is built from in the contact ending
-const CONTACT_MATRIX = 'Let’s grow';
+const CONTACT_MATRIX = 'Обсудим';
 
 // Portrait pop-in: share of it in view before it plays, and duration
 const PORTRAIT_REVEAL_RATIO = 0.3;
@@ -239,11 +239,11 @@ const ProjectOutro = ({ review, nextProject, cta = 'next' }: ProjectOutroProps) 
 						}}
 						data-next-project
 					>
-						<span className={s.wave}>Next Project</span>
+						<span className={s.wave}>Следующий кейс</span>
 					</Link>
 				) : (
 					<span className={s.next} data-type='displayL' data-disabled='true' data-next-project>
-						<span className={s.wave}>Next Project</span>
+						<span className={s.wave}>Следующий кейс</span>
 					</span>
 				)}
 			</div>

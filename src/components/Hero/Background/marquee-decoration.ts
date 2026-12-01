@@ -3,15 +3,7 @@
 // Rasterise the stationary marquee decoration from its rendered CSS layout.
 // The scrolling logo texture remains separate so the heading and rule stay fixed.
 // The desktop label cycles through these, one per scroll gesture (see liquid.ts).
-export const marqueePhrases = [
-	'Trusted by',
-	'Loved by',
-	'Designed for',
-	'Built for',
-	'Created for',
-	'Partnered with',
-	'Chosen by',
-];
+export const marqueePhrases = ['С нами работали', 'Снимали для', 'Нам доверяют'];
 
 export interface LabelTransition {
 	from: string;

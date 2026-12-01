@@ -1,6 +1,7 @@
 // Constants
 // ------------
-export const DONCASTER = { latitude: 53.5228, longitude: -1.1285 };
+// NOTE • Замескино: точка — Калининград; имя константы оставлено, чтобы не трогать движок
+export const DONCASTER = { latitude: 54.7104, longitude: 20.4522 };
 
 // Captured from the user's manually selected position in the profile map.
 export const SETTLED = { latitude: 11.56014655, longitude: 31.79766895 };

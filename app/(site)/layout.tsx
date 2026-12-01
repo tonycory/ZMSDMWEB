@@ -14,7 +14,7 @@ import SanityPreview from '@parts/SanityPreview';
 import SiteLoader from '@parts/SiteLoader';
 import SmoothScroll from '@parts/SmoothScroll';
 import StructuredData from '@parts/StructuredData';
-import { ppNeueMontreal, sequel } from '@theme/fonts';
+import { fontClassNames } from '@theme/fonts';
 import type { Metadata, Viewport } from 'next';
 import { Suspense, ViewTransition } from 'react';
 import { isSiteUrlConfigured, profile, siteUrl } from '@/config';
@@ -102,13 +102,7 @@ const RootLayout = async ({ children, modal }: { children: React.ReactNode; moda
 
 	// Render
 	return (
-		<html
-			lang='en'
-			className={`${ppNeueMontreal.variable} ${sequel.variable}`}
-			data-loader-boot
-			data-loader-pending
-			suppressHydrationWarning
-		>
+		<html lang='ru' className={fontClassNames} data-loader-boot data-loader-pending suppressHydrationWarning>
 			<head>
 				{/* Critical first-paint cover: must not wait for the loader's CSS chunk or hydration. */}
 				<style>{`html[data-loader-boot]::before{content:"";position:fixed;inset:0;z-index:2147483646;background:#121212;animation:loader-boot-fallback 0s 9s forwards}html[data-loader-pending]::view-transition{display:none!important}@keyframes loader-boot-fallback{to{visibility:hidden;pointer-events:none}}`}</style>

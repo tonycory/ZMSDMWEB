@@ -38,7 +38,7 @@ const Copyright = () => {
 	// Render
 	return (
 		<div className={s.copyright} data-copyright>
-			<YearDigits year={1995} side='left' />
+			<YearDigits year={2006} side='left' />
 			<span className={s.line} data-copyright-line='left' />
 			<em data-type='bodyS' data-copyright-icon>
 				&copy;
