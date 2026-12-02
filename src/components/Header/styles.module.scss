@@ -142,17 +142,17 @@ $ease-sj: cubic-bezier(0.165, 0.84, 0.44, 1);
 	display: flex;
 	align-items: center;
 	gap: var(--gap-s);
-
-	// Уже 400 px три пункта не помещаются с обычными отступами — сжимаю их
-	@include bpd(sm) {
-		gap: 0;
-	}
 }
 
-// Меню: наведённый пункт растёт до 1,05, соседи гаснут до 0,28 — приём itsasidejob.com
+// Меню: наведённый пункт растёт до 1,05, соседи гаснут до 0,28 — приём itsasidejob.com.
+// На телефоне группы нет: «Работы» и «О нас» (панель «Студия») — в меню под значком
 .group {
-	display: flex;
+	display: none;
 	align-items: center;
+
+	@include bp(m) {
+		display: flex;
+	}
 
 	button,
 	a {
@@ -270,7 +270,53 @@ $ease-sj: cubic-bezier(0.165, 0.84, 0.44, 1);
 	}
 }
 
+// Значок меню: две черты; у наведённого черты сходятся к середине
+.burger {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	width: 38px;
+	height: 38px;
+	border: 1px solid alpha(--brand-c4, 12);
+	border-radius: 12px;
+	background: var(--brand-c5);
+	cursor: pointer;
+	touch-action: manipulation;
+
+	span {
+		display: block;
+		width: 16px;
+		height: 1.5px;
+		border-radius: 1px;
+		background: var(--brand-c4);
+		transition: translate 0.35s $ease-sj;
+	}
+
+	&[data-state='open'] {
+		visibility: hidden;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--header-foreground);
+		outline-offset: 3px;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.burger:hover span:first-child {
+		translate: 0 1.5px;
+	}
+
+	.burger:hover span:last-child {
+		translate: 0 -1.5px;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
+	.burger span,
 	.group button,
 	.group a,
 	.logo,

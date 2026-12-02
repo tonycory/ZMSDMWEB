@@ -1,7 +1,7 @@
 // ZamesTalk Styles
 // ------------
 // Приём подвала Delta Cafés. Числа сняты замером оригинала при 1440 и 390 (ЗАМЕС САЙТ/kopii_refov/_razbor);
-// шрифты наши: заголовки — Unbounded, текст — Inter. Телефон — база, компьютер — от bp(l), 1024 px, как у оригинала.
+// шрифты наши: заголовки — Unbounded, текст — Inter. Размеры — от ширины контейнера (cqw): блок живёт в панели «Студия». Узкая — база, широкая — от 900 px.
 
 $creme: #f8eae0;
 $creme-dark: #deb89f;
@@ -67,7 +67,7 @@ $ease-out: cubic-bezier(0.19, 1, 0.22, 1);
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: max(21.4px, 21.4px + 0.74vw);
+	gap: max(21.4px, 21.4px + 0.74cqw);
 	padding: 0 16px;
 	z-index: 2;
 	will-change: transform;
@@ -108,7 +108,7 @@ $ease-out: cubic-bezier(0.19, 1, 0.22, 1);
 		justify-content: center;
 		align-items: center;
 		gap: 0.15em;
-		font-size: clamp(36px, 22px + 4.2vw, 104px);
+		font-size: clamp(36px, 22px + 4.2cqw, 104px);
 		line-height: 0.94;
 		letter-spacing: -0.04em;
 	}
@@ -399,7 +399,7 @@ $ease-out: cubic-bezier(0.19, 1, 0.22, 1);
 	flex-direction: column;
 	align-items: flex-start;
 	width: 100%;
-	padding-top: max(23.2px, 23.2px + 1.69vw);
+	padding-top: max(23.2px, 23.2px + 1.69cqw);
 
 	h2 {
 		margin: 0;
@@ -415,7 +415,7 @@ $ease-out: cubic-bezier(0.19, 1, 0.22, 1);
 		margin: 0 0 16px;
 		font-family: var(--font-body);
 		font-weight: var(--weight-light);
-		font-size: clamp(18px, 16.206px + 0.46vw, 24px);
+		font-size: clamp(18px, 16.206px + 0.46cqw, 24px);
 		line-height: 1.2;
 		letter-spacing: -0.02em;
 	}
@@ -449,15 +449,15 @@ $ease-out: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 // ---------- компьютер: раскладка оригинала при 1440 ----------
-@include bp(l) {
+@container zames (min-width: 900px) {
 	.wrap {
-		padding: 0 clamp(16px, 1.504vw, 40px);
+		padding: 0 clamp(16px, 1.504cqw, 40px);
 	}
 
 	.inner {
 		justify-content: space-between;
-		height: clamp(400px, 370.243px + 7.63vw, 500px);
-		padding: clamp(32px, 31.415px + 0.15vw, 34px) clamp(28px, 26.206px + 0.46vw, 34px);
+		height: clamp(400px, 370.243px + 7.63cqw, 500px);
+		padding: clamp(32px, 31.415px + 0.15cqw, 34px) clamp(28px, 26.206px + 0.46cqw, 34px);
 	}
 
 	.top,
@@ -502,8 +502,8 @@ $ease-out: cubic-bezier(0.19, 1, 0.22, 1);
 	.ccol {
 		flex: 1 1 auto;
 		display: flex;
-		gap: clamp(18px, 4.311px + 3.51vw, 64px);
-		padding-top: clamp(48px, 46.791px + 0.31vw, 52px);
+		gap: clamp(18px, 4.311px + 3.51cqw, 64px);
+		padding-top: clamp(48px, 46.791px + 0.31cqw, 52px);
 	}
 
 	.grp,

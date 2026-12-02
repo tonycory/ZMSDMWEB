@@ -2,3 +2,8 @@
 	// Temporary height for testing modal scrolling; remove once sections fill the page.
 	min-height: 200dvh;
 }
+
+// Блоки Замескино (ZamesFormats, ZamesWorks, ZamesTalk) меряют себя от ширины панели, а не экрана
+.zames {
+	container: zames / inline-size;
+}

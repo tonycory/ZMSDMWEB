@@ -4,6 +4,7 @@
 // ------------
 import Logo from '@parts/Logo';
 import { cn } from '@utils/cn';
+import { usePanelOpen, widthQuery } from '@utils/zamesPanel';
 import { gsap } from 'gsap';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
@@ -51,7 +52,8 @@ const DOCS = [
 	{ label: 'Публичная оферта', href: '/oferta' },
 ];
 const PHONE_HREF = `tel:${PHONE.replace(/[^+\d]/g, '')}`;
-const MOBILE = '(max-width: 1023.98px)';
+// Узкая раскладка (раскрывашки) — когда блок уже 900 px: он живёт в панели «Студия» шириной до 971 px
+const NARROW = (width: number) => width < 900;
 const REDUCED = '(prefers-reduced-motion: reduce)';
 // Замер оригинала: сдвиг панели и строки копирайта, масштабы ролика, заголовка и панели
 const RISE_PX = 200;
@@ -108,18 +110,23 @@ const ZamesTalk = () => {
 	const under = useRef<HTMLDivElement>(null);
 	const video = useRef<HTMLVideoElement>(null);
 
+	// Context
+	const studio = usePanelOpen();
+
 	// Effects
 	// Движение по прокрутке — на общем тикере GSAP, без своего цикла кадров
+	// biome-ignore lint/correctness/useExhaustiveDependencies: studio.ref / panel.ref — стабильный ref из usePanelOpen, тикер читает .current каждый кадр.
 	useEffect(() => {
 		const el = root.current;
 		if (!el || !bgc.current || !cc.current || !inner.current || !under.current) return;
 		const [b, c, i, u] = [bgc.current, cc.current, inner.current, under.current];
 		const ovs = [...el.querySelectorAll<HTMLElement>('[data-overlay]')];
 		const reduced = matchMedia(REDUCED);
-		const mobile = matchMedia(MOBILE);
+		const mobile = widthQuery(el, NARROW);
 
 		const tick = () => {
-			if (reduced.matches) return;
+			// Панель «Студия» закрыта — блок не виден, движение стоит
+			if (reduced.matches || !studio.ref.current) return;
 			const top = el.getBoundingClientRect().top;
 			const vh = innerHeight;
 			const height = el.offsetHeight;
@@ -135,14 +142,21 @@ const ZamesTalk = () => {
 			u.style.transform = `translate3d(0px, ${-RISE_PX * rest}px, 0px)`;
 		};
 		gsap.ticker.add(tick);
-		return () => gsap.ticker.remove(tick);
+		return () => {
+			gsap.ticker.remove(tick);
+			mobile.disconnect();
+		};
 	}, []);
 
-	// Ролик играет только на экране
+	// Ролик играет только на экране и только при открытой панели «Студия»
 	useEffect(() => {
 		const el = root.current;
 		const v = video.current;
 		if (!el || !v) return;
+		if (!studio.isOpen) {
+			v.pause();
+			return;
+		}
 		const reduced = matchMedia(REDUCED);
 		const io = new IntersectionObserver(([entry]) => {
 			if (entry?.isIntersecting && !reduced.matches) v.play().catch(() => {});
@@ -150,13 +164,13 @@ const ZamesTalk = () => {
 		});
 		io.observe(el);
 		return () => io.disconnect();
-	}, []);
+	}, [studio.isOpen]);
 
 	// Раскрывашки групп на телефоне: высота обёртки 0 ↔ высота списка
 	useEffect(() => {
 		const el = root.current;
 		if (!el) return;
-		const mobile = matchMedia(MOBILE);
+		const mobile = widthQuery(el, NARROW);
 		const groups = [...el.querySelectorAll<HTMLElement>('[data-accordion]')];
 		const parts = (g: HTMLElement) => ({
 			button: g.querySelector<HTMLButtonElement>('button'),
@@ -189,6 +203,7 @@ const ZamesTalk = () => {
 		sync();
 		return () => {
 			mobile.removeEventListener('change', sync);
+			mobile.disconnect();
 			for (const off of offs) off();
 		};
 	}, []);
@@ -204,7 +219,7 @@ const ZamesTalk = () => {
 	);
 
 	return (
-		<section ref={root} className={s.jacket} id='obsudim' aria-labelledby='obsudim-title' data-nav='light'>
+		<section ref={root} className={s.jacket} id='obsudim' aria-labelledby='obsudim-title'>
 			<div className={s.pre}>
 				<div ref={bgc} className={s.bgc} aria-hidden='true'>
 					<video

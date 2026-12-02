@@ -2,11 +2,11 @@
 
 // Imports
 // ------------
-import { mq } from '@tackl';
+import { usePanelOpen } from '@utils/zamesPanel';
 import { gsap } from 'gsap';
 import Image from 'next/image';
 import Link from 'next/link';
-import { type CSSProperties, useEffect, useRef } from 'react';
+import { type CSSProperties, Fragment, useEffect, useRef } from 'react';
 
 // Styles + Interfaces
 // ------------
@@ -60,19 +60,22 @@ const ZamesWorks = ({ works }: I.ZamesWorksProps) => {
 	const root = useRef<HTMLElement>(null);
 	const car = useRef<HTMLUListElement>(null);
 	const title = useRef<HTMLParagraphElement>(null);
+	const panel = usePanelOpen();
 
 	// Derived
 	const n = works.length;
 	const words = TITLE.split(' ');
 
 	// Effects
+	// biome-ignore lint/correctness/useExhaustiveDependencies: studio.ref / panel.ref — стабильный ref из usePanelOpen, тикер читает .current каждый кадр.
 	useEffect(() => {
 		const sec = root.current;
 		const list = car.current;
 		const head = title.current;
 		if (!sec || !list || !head) return;
 		if (matchMedia(REDUCED).matches) return;
-		const desk = matchMedia(mq.up.m);
+		// Широкая раскладка — по ширине блока (панель «Студия»), а не экрана
+		const WIDE = 700;
 
 		// Заголовок: слова одной строки поднимаются вместе, строка за строкой через 55 мс
 		const lines = [...head.querySelectorAll<HTMLElement>('[data-ln]')];
@@ -131,9 +134,11 @@ const ZamesWorks = ({ works }: I.ZamesWorksProps) => {
 		let started = false;
 		let time = 0;
 		const tick = (_t: number, dt: number) => {
+			// Панель «Студия» закрыта — блок не виден, движение стоит
+			if (!panel.ref.current) return;
 			const f60 = gsap.ticker.deltaRatio(60);
 			const vh = innerHeight;
-			const vw = innerWidth / 100;
+			const vw = sec.offsetWidth / 100;
 			const r = sec.getBoundingClientRect();
 			if (!revealed && head.getBoundingClientRect().top < vh * 0.85) reveal();
 			if (r.bottom < -vh || r.top > 2 * vh) return;
@@ -146,7 +151,7 @@ const ZamesWorks = ({ works }: I.ZamesWorksProps) => {
 			}
 			cp += (prog - cp) * (1 - SCROLL_LERP ** f60);
 
-			const W = desk.matches ? CARD_VW.desk : CARD_VW.phone;
+			const W = sec.offsetWidth >= WIDE ? CARD_VW.desk : CARD_VW.phone;
 			const start = ENTRY_VW + W / 2;
 			const step = W + CARD_GAP_VW;
 			const path = travel(W, n);
@@ -162,11 +167,11 @@ const ZamesWorks = ({ works }: I.ZamesWorksProps) => {
 				c.z += ((hov === i ? HOVER_Z : 0) - c.z) * kz;
 				c.o += ((hov >= 0 && hov !== i ? DIM : 0) - c.o) * kz;
 				if (c.lift)
-					c.lift.style.transform = `perspective(800vw) translate3d(0px, 0px, ${c.z}px) scale(${1 + c.z * HOVER_SCALE})`;
+					c.lift.style.transform = `perspective(800cqw) translate3d(0px, 0px, ${c.z}px) scale(${1 + c.z * HOVER_SCALE})`;
 				if (c.dim) c.dim.style.opacity = `${c.o}`;
 				const a = (2 * Math.PI * (time + i * BOB_PHASE)) / BOB_PERIOD;
 				if (c.bob)
-					c.bob.style.transform = `perspective(800vw) translate3d(0px, ${BOB_VW * Math.sin(a)}vw, 0px) rotate(${(i % 2 ? -BOB_TILT : BOB_TILT) * Math.cos(a)}deg)`;
+					c.bob.style.transform = `perspective(800cqw) translate3d(0px, ${BOB_VW * Math.sin(a)}cqw, 0px) rotate(${(i % 2 ? -BOB_TILT : BOB_TILT) * Math.cos(a)}deg)`;
 			});
 		};
 		gsap.ticker.add(tick);
@@ -185,7 +190,6 @@ const ZamesWorks = ({ works }: I.ZamesWorksProps) => {
 			className={s.jacket}
 			id='raboty'
 			aria-labelledby='raboty-title'
-			data-nav='dark'
 			style={
 				{ '--stretch-s': stretch(CARD_VW.phone, n), '--stretch-l': stretch(CARD_VW.desk, n) } as CSSProperties
 			}
@@ -202,13 +206,16 @@ const ZamesWorks = ({ works }: I.ZamesWorksProps) => {
 
 			<div className={s.body}>
 				<p ref={title} className={s.lt}>
+					{/* Пробел — снаружи окна строки: внутри строчного блока он схлопывается, и слова слипаются */}
 					{words.map((w, i) => (
-						<span key={w} className={s.cl}>
-							<span className={s.ln} data-ln>
-								{w}
+						<Fragment key={w}>
+							<span className={s.cl}>
+								<span className={s.ln} data-ln>
+									{w}
+								</span>
 							</span>
 							{i < words.length - 1 ? ' ' : ''}
-						</span>
+						</Fragment>
 					))}
 				</p>
 				<p className={s.text}>{TEXT}</p>
@@ -226,7 +233,7 @@ const ZamesWorks = ({ works }: I.ZamesWorksProps) => {
 												src={w.poster}
 												alt=''
 												fill
-												sizes='(min-width: 700px) 35vw, 50vw'
+												sizes='(min-width: 1000px) 340px, 50vw'
 												className={s.img}
 											/>
 											<span className={s.dim} data-dim aria-hidden='true' />

@@ -3,6 +3,7 @@
 // Imports
 // ------------
 import { cn } from '@utils/cn';
+import { usePanelOpen } from '@utils/zamesPanel';
 import { gsap } from 'gsap';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -69,8 +70,10 @@ const ZamesFormats = () => {
 	const [active, setActive] = useState(0);
 	const activeRef = useRef(0);
 	const select = useRef<(i: number) => void>(() => {});
+	const panel = usePanelOpen();
 
 	// Effects
+	// biome-ignore lint/correctness/useExhaustiveDependencies: studio.ref / panel.ref — стабильный ref из usePanelOpen, тикер читает .current каждый кадр.
 	useEffect(() => {
 		const box = words.current;
 		const hold = holder.current;
@@ -83,7 +86,7 @@ const ZamesFormats = () => {
 			const o = state[i];
 			const span = spans[i];
 			if (!o || !span) return;
-			span.style.transform = `perspective(1200px) translate3d(0px, ${o.y}vw, 0px) rotateX(${o.rx}deg) scale(${o.s})`;
+			span.style.transform = `perspective(1200px) translate3d(0px, ${o.y}cqw, 0px) rotateX(${o.rx}deg) scale(${o.s})`;
 		};
 		const first = state[0];
 		if (first) {
@@ -187,6 +190,8 @@ const ZamesFormats = () => {
 		let shown = false;
 		let time = 0;
 		const tick = (_t: number, dt: number) => {
+			// Панель «Студия» закрыта — блок не виден, движение стоит
+			if (!panel.ref.current) return;
 			const k = 1 - (1 - HOLDER_LERP) ** gsap.ticker.deltaRatio(60);
 			const t = target();
 			H.x += (t.x - H.x) * k;
@@ -207,9 +212,9 @@ const ZamesFormats = () => {
 			const yr = BOB_VW * (1 - Math.cos((2 * Math.PI * (time - BOB_LAG)) / BOB_PERIOD));
 			const [left, right] = pics;
 			if (left?.fl)
-				left.fl.style.transform = `perspective(1200px) translate3d(0px, ${yl}vw, 0px) rotate(${-yl}deg)`;
+				left.fl.style.transform = `perspective(1200px) translate3d(0px, ${yl}cqw, 0px) rotate(${-yl}deg)`;
 			if (right?.fl)
-				right.fl.style.transform = `perspective(1200px) translate3d(0px, ${yr}vw, 0px) rotate(${yr * RIGHT_TILT}deg)`;
+				right.fl.style.transform = `perspective(1200px) translate3d(0px, ${yr}cqw, 0px) rotate(${yr * RIGHT_TILT}deg)`;
 		};
 		gsap.ticker.add(tick);
 
@@ -233,7 +238,7 @@ const ZamesFormats = () => {
 	const current = FORMATS[active] ?? FORMATS[0];
 
 	return (
-		<section ref={root} className={s.jacket} id='formats' aria-labelledby='formats-title' data-nav='dark'>
+		<section ref={root} className={s.jacket} id='formats' aria-labelledby='formats-title'>
 			<div className={s.labRow}>
 				<div className={s.lab}>
 					<span className={s.sq} aria-hidden='true' />

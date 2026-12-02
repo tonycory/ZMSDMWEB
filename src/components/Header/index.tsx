@@ -4,6 +4,7 @@
 // ------------
 import ContactModal from '@parts/ContactModal';
 import { GlobalContext } from '@parts/Contexts';
+import HeaderMenu from '@parts/HeaderMenu';
 import Logo from '@parts/Logo';
 import { showFeaturedProjects } from '@parts/ProjectsRibbon/events';
 import { isLoaderSettled, LOADER_SETTLED } from '@parts/SiteLoader/events';
@@ -11,7 +12,7 @@ import { prepareNavigationScene } from '@utils/navigationScene';
 import { useAnimation } from '@utils/useAnimation';
 import { gsap } from 'gsap';
 import Link from 'next/link';
-import { use, useEffect, useRef, ViewTransition } from 'react';
+import { use, useCallback, useEffect, useRef, useState, ViewTransition } from 'react';
 
 // Styles
 // ------------
@@ -35,6 +36,11 @@ const Header = () => {
 	const ref = useRef<HTMLElement>(null);
 	// Set once the entrance has played, so later remounts skip it
 	const entered = useRef(false);
+	const menuButton = useRef<HTMLButtonElement>(null);
+
+	// State
+	const [menuOpen, setMenuOpen] = useState(false);
+	const closeMenu = useCallback(() => setMenuOpen(false), []);
 
 	// Effects
 	// Drives the progressive blur: --header-blur-opacity goes 0 -> 1 (smoothstep) over the first 96px of scroll
@@ -227,9 +233,31 @@ const Header = () => {
 								</span>
 							</span>
 						</button>
+						{/* Меню — приём Flowty: значок вырастает в карточку со ссылками (HeaderMenu) */}
+						<button
+							ref={menuButton}
+							type='button'
+							className={s.burger}
+							aria-label='Открыть меню'
+							aria-haspopup='dialog'
+							aria-expanded={menuOpen}
+							aria-controls='header-menu'
+							onClick={() => setMenuOpen(true)}
+							data-state={menuOpen ? 'open' : 'closed'}
+						>
+							<span aria-hidden='true' />
+							<span aria-hidden='true' />
+						</button>
 					</nav>
 				</header>
 			</ViewTransition>
+			<HeaderMenu
+				isOpen={menuOpen}
+				trigger={menuButton}
+				onClose={closeMenu}
+				onAbout={() => setProfileOpen(true)}
+				onTalk={() => setContactOpen(true)}
+			/>
 			{contactOpen && <ContactModal onClose={() => setContactOpen(false)} />}
 		</>
 	);

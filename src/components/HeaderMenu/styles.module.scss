@@ -1,0 +1,179 @@
+// HeaderMenu Styles
+// ------------
+// Приём меню Flowty: светлая карточка, крупные ссылки, черта, мелкие ссылки, тёмная кнопка, крестик под карточкой.
+// Пропорции сняты с кадра превью (карточка ~500 px, скругление 28 px, поля ~60 px); шрифт наш Inter, цвета — движка.
+
+$ease: cubic-bezier(0.165, 0.84, 0.44, 1);
+
+.jacket {
+	position: fixed;
+	inset: 0;
+	z-index: 13;
+	visibility: hidden;
+	opacity: 0;
+	font-family: var(--font-body);
+}
+
+.dim {
+	position: absolute;
+	inset: 0;
+	background: rgb(10 10 12 / 55%);
+	opacity: 0;
+}
+
+.card {
+	position: fixed;
+	top: 16px;
+	right: 16px;
+	display: flex;
+	flex-direction: column;
+	width: min(400px, calc(100vw - 32px));
+	max-height: calc(100svh - 120px);
+	padding: 36px 32px 32px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	border-radius: 28px;
+	background: var(--brand-c5);
+	color: var(--brand-c4);
+	clip-path: inset(0 0 0 0 round 28px);
+	opacity: 0;
+
+	@include bp(m) {
+		width: 440px;
+		padding: 44px 44px 40px;
+	}
+}
+
+.main {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	// Наведённая ссылка остаётся чёрной, остальные бледнеют — как «Features» на кадре Flowty
+	@media (hover: hover) and (pointer: fine) {
+		&:hover .link {
+			color: alpha(--brand-c4, 45);
+		}
+
+		&:hover .link:hover {
+			color: var(--brand-c4);
+		}
+	}
+}
+
+.link {
+	display: inline-block;
+	padding: 2px 0;
+	border: 0;
+	background: none;
+	color: var(--brand-c4);
+	font: inherit;
+	font-size: 28px;
+	font-weight: var(--weight-medium);
+	line-height: 1.2;
+	letter-spacing: -0.03em;
+	text-align: left;
+	cursor: pointer;
+	transition: color 0.3s $ease;
+
+	@include bp(m) {
+		font-size: 32px;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--brand-c1);
+		outline-offset: 2px;
+		border-radius: 4px;
+	}
+}
+
+.line {
+	height: 1px;
+	margin: 28px 0 20px;
+	background: alpha(--brand-c4, 15);
+}
+
+.sub {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 6px 24px;
+	font-size: 15px;
+	font-weight: var(--weight-medium);
+	letter-spacing: -0.01em;
+
+	a {
+		color: var(--brand-c4);
+		transition: opacity 0.3s;
+
+		&:focus-visible {
+			outline: 2px solid var(--brand-c1);
+			outline-offset: 2px;
+		}
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		a:hover {
+			opacity: 0.5;
+		}
+	}
+}
+
+.talk {
+	height: 52px;
+	margin-top: 28px;
+	border: 0;
+	border-radius: 16px;
+	background: var(--brand-c4);
+	color: var(--brand-c5);
+	font: inherit;
+	font-size: 16px;
+	font-weight: var(--weight-medium);
+	cursor: pointer;
+	transition: background-color 0.3s $ease;
+
+	&:focus-visible {
+		outline: 2px solid var(--brand-c1);
+		outline-offset: 3px;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		&:hover {
+			background: var(--brand-c1);
+		}
+	}
+}
+
+.x {
+	position: fixed;
+	top: 0;
+	left: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	border: 1px solid rgb(255 255 255 / 12%);
+	border-radius: 50%;
+	background: rgb(30 30 34 / 85%);
+	color: var(--global-white);
+	cursor: pointer;
+	translate: -50% 0;
+	opacity: 0;
+
+	svg {
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 1.5;
+		stroke-linecap: round;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--global-white);
+		outline-offset: 3px;
+	}
+}
