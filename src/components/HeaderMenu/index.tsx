@@ -31,6 +31,8 @@ const PHONE_HREF = `tel:${PHONE.replace(/[^\d+]/g, '')}`;
 // Замер превью Flowty (details.so, 15 кадров/с): карточка вырастает из плашки за ~0,27 с,
 // ссылки проявляются следом, фон гаснет. Скругление карточки — 28 px при ширине ~500 px.
 const CARD_RADIUS = 28;
+// Отступ карточки от края экрана на узком телефоне
+const EDGE = 16;
 const GROW = 0.45;
 const SHRINK = 0.35;
 const ITEMS_AT = 0.22;
@@ -70,14 +72,19 @@ const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuP
 		}
 		const reduced = matchMedia(REDUCED).matches;
 		const b = btn.getBoundingClientRect();
+		// Карточка встаёт по центру значка (он посередине шапки) и не вылезает за края экрана
+		const w = box.offsetWidth;
+		const left = Math.min(Math.max(EDGE, b.left + b.width / 2 - w / 2), innerWidth - EDGE - w);
 		box.style.top = `${b.top}px`;
-		box.style.right = `${Math.max(0, innerWidth - b.right)}px`;
+		box.style.left = `${left}px`;
+		box.style.right = 'auto';
 		const c = box.getBoundingClientRect();
 		// Крестик — под карточкой, по её центру, как у Flowty
 		x.style.top = `${c.bottom + 16}px`;
 		x.style.left = `${c.left + c.width / 2}px`;
 		const radius = Number.parseFloat(getComputedStyle(btn).borderTopLeftRadius) || b.height / 2;
-		const fromClip = `inset(0px 0px ${Math.max(0, c.height - b.height)}px ${Math.max(0, c.width - b.width)}px round ${radius}px)`;
+		// Обрезка начинается ровно по прямоугольнику значка внутри карточки
+		const fromClip = `inset(${Math.max(0, b.top - c.top)}px ${Math.max(0, c.right - b.right)}px ${Math.max(0, c.bottom - b.bottom)}px ${Math.max(0, b.left - c.left)}px round ${radius}px)`;
 		const toClip = `inset(0px 0px 0px 0px round ${CARD_RADIUS}px)`;
 		const items = [...box.querySelectorAll<HTMLElement>('[data-item]')];
 

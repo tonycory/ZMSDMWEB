@@ -205,6 +205,11 @@ $ease-sj: cubic-bezier(0.165, 0.84, 0.44, 1);
 	@include bp(m) {
 		padding: 6px 12px 6px 8px;
 	}
+
+	// Уже 360 px кнопка наезжает на значок меню в центре; «Обсудить проект» остаётся в самом меню
+	@media (width < 360px) {
+		display: none;
+	}
 	background: var(--brand-c1);
 	color: var(--global-white);
 	box-shadow: 0 0 1vw 0.5vw alpha(--brand-c1, 15);
@@ -270,9 +275,13 @@ $ease-sj: cubic-bezier(0.165, 0.84, 0.44, 1);
 	}
 }
 
-// Значок меню: две черты; у наведённого черты сходятся к середине
+// Значок меню — по центру шапки (Антон, 02.12.2026): две черты; у наведённого черты сходятся к середине
 .burger {
-	position: relative;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 1;
+	translate: -50% -50%;
 	display: flex;
 	flex-direction: column;
 	align-items: center;

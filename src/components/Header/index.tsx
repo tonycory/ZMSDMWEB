@@ -188,6 +188,22 @@ const Header = () => {
 						</div>
 					</nav>
 
+					{/* Меню — по центру шапки (Антон, 02.12.2026); значок вырастает в карточку со ссылками (HeaderMenu) */}
+					<button
+						ref={menuButton}
+						type='button'
+						className={s.burger}
+						aria-label='Открыть меню'
+						aria-haspopup='dialog'
+						aria-expanded={menuOpen}
+						aria-controls='header-menu'
+						onClick={() => setMenuOpen(true)}
+						data-state={menuOpen ? 'open' : 'closed'}
+					>
+						<span aria-hidden='true' />
+						<span aria-hidden='true' />
+					</button>
+
 					<nav className={s.right} aria-label='Разделы'>
 						{/* Группа меню: наведённый пункт растёт, соседи гаснут — приём itsasidejob.com */}
 						<div className={s.group}>
@@ -232,21 +248,6 @@ const Header = () => {
 									Обсудить проект
 								</span>
 							</span>
-						</button>
-						{/* Меню — приём Flowty: значок вырастает в карточку со ссылками (HeaderMenu) */}
-						<button
-							ref={menuButton}
-							type='button'
-							className={s.burger}
-							aria-label='Открыть меню'
-							aria-haspopup='dialog'
-							aria-expanded={menuOpen}
-							aria-controls='header-menu'
-							onClick={() => setMenuOpen(true)}
-							data-state={menuOpen ? 'open' : 'closed'}
-						>
-							<span aria-hidden='true' />
-							<span aria-hidden='true' />
 						</button>
 					</nav>
 				</header>
