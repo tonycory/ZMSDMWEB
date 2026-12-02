@@ -4,11 +4,11 @@
 // ------------
 import { PHONE, TELEGRAM } from '@cms/local/zameskino';
 import Logo from '@parts/Logo';
-import { isEngineHref, siteHref } from '@utils/liveSite';
+import { STUB } from '@utils/pageHref';
 import { gsap } from 'gsap';
 import Image from 'next/image';
 import Link from 'next/link';
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 // Styles + Interfaces
@@ -18,16 +18,57 @@ import s from './styles.module.scss';
 
 // Data
 // ------------
-// NOTE • Состав и порядок — от Антона (02.12.2026). Страниц, которых в движке ещё нет, ведут на zameskino.com (siteHref).
-// «О нас» открывает панель «Студия», а не страницу. Подменю с карточками (как у PrimeAsia) пока нет — нет содержимого.
-const LINKS = [
-	{ label: 'Работы', href: siteHref('/projects') },
-	{ label: 'Услуги и цены', href: siteHref('/ceny') },
-	{ label: 'Девелоперам', href: siteHref('/industrii/developeram') },
-	{ label: 'Обучение', href: siteHref('/obuchenie_video_ii') },
-	{ label: 'Блог', href: siteHref('/blog') },
-	{ label: 'О нас', href: null },
-	{ label: 'В команду', href: siteHref('/vakansii') },
+// NOTE • Состав и порядок — от Антона (02.12.2026). Пункт с карточками открывает подменю, как у PrimeAsia;
+// карточки ведут только туда, что есть в движке: страницы работ, блок форматов в панели «Студия»,
+// а разделы, которых ещё нет, — на заглушку «Раздел скоро» (/skoro).
+const STILL = '/zames/kadry';
+const still = (name: string) => `${STILL}/${name}.webp`;
+const work = (slug: string, title: string): I.MenuCard => ({ title, image: still(slug), href: `/projects/${slug}` });
+const format = (title: string, image: string): I.MenuCard => ({ title, image: still(image), formats: true });
+const soon = (title: string, image: string): I.MenuCard => ({
+	title,
+	note: 'Раздел скоро',
+	image: still(image),
+	href: STUB,
+});
+
+const ITEMS: I.MenuItem[] = [
+	{
+		label: 'Работы',
+		kind: 'odd-first',
+		cards: [
+			{ title: 'Все работы', image: still('brand-film-dark-fantasy'), href: '/projects' },
+			work('morskaya-rezidentsiya', 'Морская резиденция'),
+			work('rada-doors', 'RADA Doors'),
+			work('pari-sport', 'PARI'),
+			work('brokker-sunday-lager', 'Brokker Sunday Lager'),
+		],
+	},
+	{
+		label: 'Услуги и цены',
+		kind: 'even',
+		// Те же четыре формата, что в блоке «Кино под вашу задачу»; карточка открывает этот блок
+		cards: [
+			format('Рекламное кино', 'brokker-sunday-lager'),
+			format('Кино для девелоперов', 'strogino'),
+			format('Сериалы и вертикали', 'residential-comedy'),
+			format('Продуктовое видео', 'rada-doors'),
+		],
+	},
+	{
+		label: 'Девелоперам',
+		kind: 'even',
+		cards: [
+			work('strogino', 'Сити Строгино'),
+			work('velau-park', 'Велау Парк'),
+			work('morskaya-rezidentsiya', 'Морская резиденция'),
+			work('residential-comedy', 'Комедия для жилого квартала'),
+		],
+	},
+	{ label: 'Обучение', kind: 'full', cards: [soon('Обучение', 'alchemist-promo')] },
+	{ label: 'Блог', kind: 'full', cards: [soon('Блог', 'sensora')] },
+	{ label: 'О нас', about: true },
+	{ label: 'В команду', kind: 'full', cards: [soon('В команду', 'velau-park')] },
 ];
 const PHONE_HREF = `tel:${PHONE.replace(/[^\d+]/g, '')}`;
 
@@ -38,18 +79,49 @@ const GROW = 0.6;
 const LAG = 0.04;
 const EDGE = 10;
 const SHEET_RADIUS = 20;
+// Панель «Студия» открывается со сдвигом; к блоку форматов прокручиваю после её раскрытия
+const FORMATS_AFTER_MS = 700;
 const DESKTOP = '(min-width: 1024px)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 
 // Component
 // ------------
+// Карточка подменю: кадр, заголовок, круг со стрелкой; вся карточка — одна ссылка или кнопка
+const Card = ({ card, index, onPick }: { card: I.MenuCard; index: number; onPick: (card: I.MenuCard) => void }) => (
+	<article className={s.card} style={{ '--i': index } as CSSProperties}>
+		<div className={s.media}>
+			<Image src={card.image} alt='' fill sizes='(min-width: 1024px) 25vw, 50vw' />
+		</div>
+		{card.href ? (
+			<Link href={card.href} className={s.title} onClick={() => onPick(card)}>
+				{card.title}
+			</Link>
+		) : (
+			<button type='button' className={s.title} onClick={() => onPick(card)}>
+				{card.title}
+			</button>
+		)}
+		{card.note && <span className={s.note}>{card.note}</span>}
+		<span className={s.go} aria-hidden='true'>
+			<svg viewBox='0 0 15 12' aria-hidden='true'>
+				<path d='M0 6h13.5M9 1.2 13.8 6 9 10.8' />
+			</svg>
+			<svg viewBox='0 0 15 12' aria-hidden='true' data-clone>
+				<path d='M0 6h13.5M9 1.2 13.8 6 9 10.8' />
+			</svg>
+		</span>
+	</article>
+);
+
 // Меню в шапке — копия бокового меню PrimeAsia (решение Антона 02.12.2026): на десктопе белая панель вырастает
-// из значка в правую половину, слева затемнение со знаком студии; на телефоне сверху съезжает белый лист.
+// из значка в правую половину, слева затемнение со знаком студии; пункт с карточками раскрывает слева вторую
+// белую панель из кружка у пункта. На телефоне сверху съезжает белый лист, подменю — снизу бежевый лист.
 const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuProps) => {
 	// Refs
 	const root = useRef<HTMLDivElement>(null);
 	const sheet = useRef<HTMLDivElement>(null);
 	const close = useRef<HTMLButtonElement>(null);
+	const triggers = useRef<(HTMLButtonElement | null)[]>([]);
 	// Доли пути панели: px — горизонталь и скругление, py — вертикаль
 	const path = useRef({ px: 0, py: 0 });
 
@@ -57,9 +129,20 @@ const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuP
 	// NOTE • Меню выносится в body: шапка живёт внутри слоя сцены движка (z-index 1 с transform),
 	// и оттуда меню не перекрыло бы панель cookies и другие окна верхнего уровня
 	const [host, setHost] = useState<HTMLElement | null>(null);
+	// Открытое подменю (-1 — нет) и пункт под мышью: за ним едет белый кружок со стрелкой
+	const [active, setActive] = useState(-1);
+	const [hover, setHover] = useState<{ index: number; first: boolean } | null>(null);
 
 	// Effects
 	useEffect(() => setHost(document.body), []);
+
+	// Меню закрылось — подменю тоже
+	useEffect(() => {
+		if (!isOpen) {
+			setActive(-1);
+			setHover(null);
+		}
+	}, [isOpen]);
 
 	// Белая панель: каждая сторона рамки идёт от прямоугольника значка к правой половине экрана
 	// biome-ignore lint/correctness/useExhaustiveDependencies: refs появляются после монтирования портала в host.
@@ -111,18 +194,23 @@ const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuP
 		return () => clearTimeout(id);
 	}, [isOpen]);
 
-	// Escape закрывает, Tab ходит по кругу внутри меню
+	// Escape закрывает сначала подменю, потом меню; Tab ходит по кругу внутри меню
 	useEffect(() => {
 		if (!isOpen) return;
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
+				if (active >= 0) {
+					triggers.current[active]?.focus();
+					setActive(-1);
+					return;
+				}
 				onClose();
 				trigger.current?.focus({ preventScroll: true });
 				return;
 			}
 			if (e.key !== 'Tab' || !root.current) return;
 			const f = [...root.current.querySelectorAll<HTMLElement>('a[href], button')].filter(
-				el => el.offsetParent !== null
+				el => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden'
 			);
 			const a = f[0];
 			const z = f[f.length - 1];
@@ -137,13 +225,27 @@ const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuP
 		};
 		document.addEventListener('keydown', onKey);
 		return () => document.removeEventListener('keydown', onKey);
-	}, [isOpen, onClose, trigger]);
+	}, [isOpen, onClose, trigger, active]);
 
 	// Handlers
 	const closeAndReturn = () => {
 		onClose();
 		trigger.current?.focus({ preventScroll: true });
 	};
+
+	// Карточка выбрана: ссылка уводит сама, формат — открывает «Студию» и прокручивает к блоку форматов
+	const pick = useCallback(
+		(card: I.MenuCard) => {
+			onClose();
+			if (!card.formats) return;
+			onAbout();
+			setTimeout(
+				() => document.getElementById('formats')?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+				FORMATS_AFTER_MS
+			);
+		},
+		[onClose, onAbout]
+	);
 
 	// Render
 	if (!host) return null;
@@ -164,8 +266,30 @@ const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuP
 				</div>
 			</div>
 			<div ref={sheet} className={s.sheet} aria-hidden='true' />
+			{/* Левая белая панель подменю (десктоп): растёт из кружка у наведённого пункта */}
+			<div
+				className={s.sub}
+				aria-hidden='true'
+				data-on={active >= 0 || undefined}
+				data-hover={hover && ITEMS[hover.index]?.cards ? '' : undefined}
+				data-first={hover?.first || undefined}
+				style={{ '--mi': hover?.index ?? active } as CSSProperties}
+			>
+				<div className={s.plus}>
+					<svg viewBox='0 0 15 12' aria-hidden='true'>
+						<path d='M0 6h13.5M9 1.2 13.8 6 9 10.8' />
+					</svg>
+				</div>
+			</div>
 
 			<div className={s.inner}>
+				{/* Телефон: пока открыто подменю, верхний лист притушен; касание по нему закрывает подменю */}
+				<div
+					className={s.innerbg}
+					data-on={active >= 0 || undefined}
+					onClick={() => setActive(-1)}
+					aria-hidden='true'
+				/>
 				<button
 					ref={close}
 					type='button'
@@ -179,23 +303,41 @@ const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuP
 				</button>
 
 				<nav aria-label='Меню сайта'>
-					<ul className={s.links}>
-						{LINKS.map((l, i) => (
-							<li key={l.label} style={{ '--i': i } as CSSProperties}>
-								{l.href && isEngineHref(l.href) ? (
-									<Link href={l.href} className={s.link} onClick={onClose}>
-										{l.label}
-									</Link>
-								) : l.href ? (
-									<a
-										href={l.href}
-										className={s.link}
-										target='_blank'
-										rel='noopener noreferrer'
-										onClick={onClose}
-									>
-										{l.label}
-									</a>
+					<ul className={s.links} onPointerLeave={() => setHover(null)}>
+						{ITEMS.map((item, i) => (
+							<li
+								key={item.label}
+								style={{ '--i': i } as CSSProperties}
+								onPointerEnter={e => {
+									if (e.pointerType === 'mouse') setHover(h => ({ index: i, first: !h }));
+								}}
+							>
+								{item.cards ? (
+									<>
+										<button
+											ref={el => {
+												triggers.current[i] = el;
+											}}
+											type='button'
+											className={s.link}
+											aria-expanded={active === i}
+											aria-controls={`header-menu-dd-${i}`}
+											onClick={() => setActive(a => (a === i ? -1 : i))}
+										>
+											{item.label}
+										</button>
+										<div
+											id={`header-menu-dd-${i}`}
+											className={s.dd}
+											data-kind={item.kind}
+											data-on={active === i || undefined}
+										>
+											<div className={s.drag} aria-hidden='true' />
+											{item.cards.map((card, k) => (
+												<Card key={card.title} card={card} index={k} onPick={pick} />
+											))}
+										</div>
+									</>
 								) : (
 									<button
 										type='button'
@@ -205,7 +347,7 @@ const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuP
 											onAbout();
 										}}
 									>
-										{l.label}
+										{item.label}
 									</button>
 								)}
 							</li>

@@ -15,6 +15,7 @@
 	--r: 16px;
 	--sub-h: max(70svh, 520px);
 	--o2: cubic-bezier(0.215, 0.61, 0.355, 1);
+	--io2: cubic-bezier(0.645, 0.045, 0.355, 1);
 	--io4: cubic-bezier(0.86, 0, 0.07, 1);
 	--soft: cubic-bezier(0.4, 0.15, 0, 1);
 	// Заголовки: 25 px на 390, 32 px на 1440 — как у оригинала
@@ -140,12 +141,9 @@
 	z-index: 1;
 	width: 100%;
 	height: var(--sub-h);
-	max-height: 100svh;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	overflow-y: auto;
-	overscroll-behavior: contain;
 	background: var(--global-white);
 	border-radius: 0 0 var(--r) var(--r);
 	transform: translate3d(0, -100%, 0);
@@ -158,8 +156,6 @@
 	@include bp(l) {
 		width: calc(50vw - var(--gut) / 2);
 		height: 100%;
-		max-height: none;
-		overflow: visible;
 		background: none;
 		border-radius: 0;
 		transform: none;
@@ -168,6 +164,31 @@
 		.jacket[data-state='open'] & {
 			transform: none;
 		}
+	}
+}
+
+// Телефон: пока открыто подменю, верхний лист притушен (.75), касание по нему закрывает подменю
+.innerbg {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	border-radius: 0 0 var(--r) var(--r);
+	background: rgb(112 110 106);
+	opacity: 0;
+	visibility: hidden;
+	cursor: pointer;
+	transition:
+		opacity 0.4s var(--o2),
+		visibility 0s linear 0.4s;
+
+	&[data-on] {
+		opacity: 0.75;
+		visibility: visible;
+		transition-delay: 0s;
+	}
+
+	@include bp(l) {
+		display: none;
 	}
 }
 
@@ -290,9 +311,38 @@
 			transform 0.6s var(--o2) var(--d);
 	}
 
+	// Раскрытый пункт — на бежевой плашке
+	&::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: calc(var(--gm) * -1);
+		z-index: -1;
+		width: 70vw;
+		height: 100%;
+		border-radius: 100px;
+		background: var(--brand-c5);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.3s var(--o2);
+	}
+
+	&[aria-expanded='true']::before {
+		opacity: 1;
+	}
+
 	@media (hover: hover) and (pointer: fine) {
-		&:hover {
+		&:not([aria-expanded='true']):hover {
 			color: alpha(--brand-c4, 50);
+		}
+	}
+
+	@include bp(l) {
+		width: 30vw;
+
+		&::before {
+			left: -15px;
+			width: 30vw;
 		}
 	}
 }
@@ -409,8 +459,11 @@
 	isolation: isolate;
 	// Подложка заголовка растянута на весь экран — без обрезки она раздувала бы прокрутку листа
 	overflow: hidden;
+	// Номер карточки в подменю приходит из разметки; здесь — значение по умолчанию
+	--i: 0;
+
 	width: 100%;
-	height: 112px;
+	height: 100%;
 	padding: 16px;
 	color: var(--global-white);
 	clip-path: inset(48px round var(--r));
@@ -420,6 +473,21 @@
 		opacity 0.3s var(--o2),
 		transform 0s linear 0.4s,
 		clip-path 0s linear 0.4s;
+
+	// Карточки подменю: задержка 0,4 с + 0,04 с на карточку, 0,4 с
+	.dd[data-on] & {
+		clip-path: inset(0 round var(--r));
+		opacity: 1;
+		transform: translateZ(0);
+		transition:
+			opacity 0.4s var(--o2) calc(0.4s + var(--i) * 0.04s),
+			clip-path 0.4s var(--o2) calc(0.4s + var(--i) * 0.04s),
+			transform 0.4s var(--o2) calc(0.4s + var(--i) * 0.04s);
+	}
+}
+
+.bottom .card {
+	height: 112px;
 
 	.jacket[data-state='open'] & {
 		clip-path: inset(0 round var(--r));
@@ -434,6 +502,14 @@
 	@include bp(l) {
 		height: calc(33.333svh - var(--gm) * 2);
 	}
+}
+
+.note {
+	position: relative;
+	display: block;
+	margin-top: 8px;
+	font-size: 14px;
+	opacity: 0.8;
 }
 
 .media {
@@ -545,7 +621,7 @@
 		content: '';
 		position: absolute;
 		left: 50%;
-		translate: -50% 0;
+		transform: translateX(-50%);
 		width: 30%;
 		height: 4px;
 		border-radius: 4px;
@@ -557,10 +633,181 @@
 	}
 }
 
+// Подменю. Телефон: нижний бежевый лист высотой как верхний; десктоп: левая половина экрана
+.dd {
+	position: fixed;
+	left: 0;
+	top: calc(100dvh - var(--sub-h));
+	z-index: 3;
+	width: 100%;
+	height: var(--sub-h);
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	grid-auto-rows: 1fr;
+	gap: var(--gm);
+	padding: 56px var(--gm) var(--gm);
+	background: var(--brand-c5);
+	border-radius: var(--r) var(--r) 0 0;
+	visibility: hidden;
+	transform: translate3d(0, 100%, 0);
+	transition:
+		transform 0.6s var(--io2),
+		visibility 0s linear 0.6s;
+
+	&[data-on] {
+		visibility: visible;
+		transform: translateZ(0);
+		transition-delay: 0s;
+	}
+
+	> .card {
+		grid-column: span 2;
+	}
+
+	&[data-kind='even'] > .card,
+	&[data-kind='odd-first'] > .card:not(:first-of-type),
+	&[data-kind='odd-last'] > .card:not(:last-of-type) {
+		grid-column: span 1;
+	}
+
+	> .drag {
+		position: absolute;
+		left: 0;
+		top: 0;
+		padding: 20px 0 36px;
+	}
+
+	@include bp(l) {
+		top: 0;
+		width: calc(50vw - var(--gut) / 2);
+		height: 100%;
+		padding: calc(var(--gm) * 2) var(--gm) calc(var(--gm) * 2) calc(var(--gm) * 2);
+		background: none;
+		border-radius: 0;
+		transform: none;
+		transition: visibility 0s linear 1s;
+
+		&[data-on] {
+			transform: none;
+		}
+	}
+}
+
+// Левая белая панель подменю (десктоп): из кружка у наведённого пункта (--mi — его номер)
+// вырастает до inset(10px 0 10px 10px round 20px) за 0,6 с; кружок со стрелкой едет за мышью за 0,4 с
+.sub {
+	--mi: 0;
+
+	display: none;
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 0;
+	width: calc(50vw - var(--gut) / 2);
+	height: 100%;
+	pointer-events: none;
+	visibility: hidden;
+	transition: visibility 0s linear 1.2s;
+
+	&[data-hover],
+	&[data-on] {
+		visibility: visible;
+		transition-delay: 0s;
+	}
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--global-white);
+		opacity: 0;
+		clip-path: inset(
+			calc(var(--bm) + var(--lh) * var(--mi)) var(--bm)
+				calc(100% - var(--btn) - var(--bm) - var(--lh) * var(--mi)) calc(100% - var(--btn) - var(--bm)) round
+				var(--btn)
+		);
+		transition:
+			opacity 0s linear 0.4s,
+			clip-path 0.4s var(--io2);
+	}
+
+	&[data-on]::before {
+		opacity: 1;
+		clip-path: inset(var(--gm) 0 var(--gm) var(--gm) round 20px);
+		transition: clip-path 0.6s var(--io4);
+	}
+
+	&::after {
+		content: '';
+		position: absolute;
+		right: var(--bm);
+		top: var(--bm);
+		z-index: -1;
+		width: var(--btn);
+		height: var(--btn);
+		border-radius: 50%;
+		background: var(--global-white);
+	}
+
+	&::after,
+	.plus {
+		opacity: 0;
+		transition:
+			opacity 0.3s var(--o2),
+			transform 0s linear 0.3s;
+	}
+
+	&[data-hover]::after,
+	&[data-hover] .plus {
+		opacity: 1;
+		transform: translate3d(0, calc(var(--lh) * var(--mi)), 0);
+		transition:
+			opacity 0.3s var(--o2),
+			transform 0.4s var(--o2);
+	}
+
+	// Первое наведение: кружок появляется на месте, не едет
+	&[data-first]::after,
+	&[data-first] .plus {
+		transition: opacity 0.3s var(--o2);
+	}
+
+	&[data-on]::after,
+	&[data-on] .plus {
+		opacity: 0;
+		transition: none;
+	}
+
+	@include bp(l) {
+		display: block;
+	}
+}
+
+.plus {
+	position: absolute;
+	right: var(--bm);
+	top: var(--bm);
+	width: var(--btn);
+	height: var(--btn);
+	display: grid;
+	place-items: center;
+
+	svg {
+		width: 15px;
+		height: 12px;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 1.4;
+		transform: rotate(180deg);
+	}
+}
+
 // Без движения: всё появляется сразу. Та же специфичность, что у правил открытия, и стоит после них — поэтому побеждает
 @media (prefers-reduced-motion: reduce) {
-	.jacket[data-state] :is(.bg, .mark, .sheet, .inner, .close, .link, .sublinks a, .socials a, .card),
-	.jacket[data-state] :is(.close)::after {
+	.jacket[data-state] :is(.bg, .mark, .sheet, .inner, .innerbg, .close, .link, .sublinks a, .socials a, .card, .dd, .plus),
+	.jacket[data-state] :is(.close, .sub, .link)::after,
+	.jacket[data-state] :is(.sub, .link)::before {
 		transition-duration: 0.01s;
 		transition-delay: 0s;
 	}

@@ -3,9 +3,10 @@
 // Imports
 // ------------
 import { cn } from '@utils/cn';
-import { siteHref } from '@utils/liveSite';
+import { pageHref } from '@utils/pageHref';
 import { usePanelOpen } from '@utils/zamesPanel';
 import { gsap } from 'gsap';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 // Styles
@@ -293,10 +294,10 @@ const ZamesFormats = () => {
 					{current?.text}
 				</p>
 				{current && (
-					// Страниц форматов в движке ещё нет — ведут на те же страницы zameskino.com
-					<a href={siteHref(current.href)} className={s.more} target='_blank' rel='noopener'>
+					// Страниц форматов в движке ещё нет — до готовности ведут на заглушку «Раздел скоро»
+					<Link href={pageHref(current.href)} className={s.more}>
 						{current.title} — подробнее
-					</a>
+					</Link>
 				)}
 			</div>
 		</section>

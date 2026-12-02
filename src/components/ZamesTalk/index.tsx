@@ -4,7 +4,7 @@
 // ------------
 import Logo from '@parts/Logo';
 import { cn } from '@utils/cn';
-import { isEngineHref, siteHref } from '@utils/liveSite';
+import { pageHref } from '@utils/pageHref';
 import { usePanelOpen, widthQuery } from '@utils/zamesPanel';
 import { gsap } from 'gsap';
 import Link from 'next/link';
@@ -18,7 +18,7 @@ import s from './styles.module.scss';
 // Data
 // ------------
 // NOTE • Тексты и ссылки — из подвала стейджа v08 («Обсудим ваш проект?», «Разделы и документы»).
-// Страниц, которых в этом движке ещё нет, ссылки ведут на те же страницы zameskino.com (siteHref в Item).
+// Страниц, которых в этом движке ещё нет, ссылки ведут на заглушку «Раздел скоро» (pageHref в Item).
 const SINGLES = [
 	{ label: 'Работы', href: '/projects' },
 	{ label: 'Услуги и цены', href: '/ceny' },
@@ -68,8 +68,8 @@ const PANEL_ZOOM = 0.1;
 // ------------
 const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
 const Item = ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => {
-	const url = siteHref(href);
-	return isEngineHref(url) ? (
+	const url = pageHref(href);
+	return url.startsWith('/') ? (
 		<Link href={url} className={className}>
 			{children}
 		</Link>
