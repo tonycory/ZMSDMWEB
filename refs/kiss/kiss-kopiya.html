@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiss — копия блока «More from Kiss» (превью)</title>
+<!--
+  Копия блока kissbranding.co.uk по превью-ролику details.so (4,25 с, 1920×1196, 60 к/с).
+  Сайт оригинала отвечает 403 — код не смотрели, всё снято с кадров ролика 02.12.2026
+  (kopii_refov/_razbor/kiss/). Размеры — в vw от ширины окна ролика 1904 px:
+  · карточка 442 px, промежуток 12, первая с 506; высота 180 → 440 px, центр полосы — 46 % высоты окна;
+  · рост высоты 0,62 с power2.out, сжатие 0,5 с power3.out, одновременно;
+  · слово растёт в 1,607 раза (заглавные 61 → 98 px), правый край уходит на 100 px за карточку
+    (у последней — на 36 px, иначе вылезает за окно); номер не растёт, идёт за словом;
+  · текст под карточкой: старый гаснет за 0,25 с, новый — 0,4 с с задержкой 0,3 с, ссылка ещё +0,1 с;
+  · мышь ушла с полосы — снова активна средняя (так в ролике: курсор над полосой — TRENDS).
+  Не из ролика (придумано): затемнение неактивных карточек — на глаз (~55 %), вид на телефоне,
+  поведение по касанию и с клавиатуры, шрифты (замена: Avenir Next Condensed и Times).
+-->
+<style>
+@font-face { font-family: 'Inter'; src: url('media/inter-latin.woff2') format('woff2'); font-weight: 300 700; font-display: swap; }
+
+:root {
+	--red: #e40000;
+	--u: calc(100vw / 1904);       /* 1 px ролика */
+	--card-w: calc(441.33 * var(--u));   /* 506…1854 = три карточки и два промежутка */
+	--gap: calc(12 * var(--u));
+	--h-off: calc(180 * var(--u));
+	--h-on: calc(440 * var(--u));
+	--o2: cubic-bezier(.215, .61, .355, 1);   /* power2.out */
+	--o3: cubic-bezier(.165, .84, .44, 1);    /* power3.out */
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--red); color: #fff; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; margin: 0; padding: 0; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+.more { position: relative; height: 100vh; min-height: calc(1196 * var(--u)); overflow: hidden; }
+
+/* Левый блок: знак и подпись */
+.lead { position: absolute; left: calc(56 * var(--u)); top: calc(46% + 12 * var(--u)); display: flex; align-items: center; gap: calc(39 * var(--u)); }
+.lead svg { width: calc(68 * var(--u)); height: calc(68 * var(--u)); flex: none; translate: 0 calc(8 * var(--u)); }
+/* В оригинале узкая антиква; замена — Times, сжатая по ширине до замера (201 px при заглавных 34 px) */
+.lead p { font-family: 'Times New Roman', Times, serif; font-size: calc(48.2 * var(--u)); line-height: 1; letter-spacing: -.01em; transform: scaleX(.673); transform-origin: left center; white-space: nowrap; }
+
+/* Полоса карточек */
+.strip { position: absolute; left: calc(506 * var(--u)); top: 46%; display: flex; gap: var(--gap); }
+.it { position: relative; width: var(--card-w); height: var(--h-on); translate: 0 -50%; }
+/* Слово активной заходит на соседнюю карточку — активная поверх */
+.it[data-on] { z-index: 2; }
+.card { position: absolute; inset: 0; display: block; }
+.win {
+	position: absolute; inset: 0; overflow: hidden; background: #111;
+	clip-path: inset(calc((var(--h-on) - var(--h-off)) / 2) 0);
+	transition: clip-path .5s var(--o3);
+}
+.it[data-on] .win { clip-path: inset(0 0); transition: clip-path .62s var(--o2); }
+.win img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Затемнение: в ролике неактивные заметно темнее — доля подобрана на глаз, не замер */
+.win::after { content: ''; position: absolute; inset: 0; background: #000; opacity: .55; transition: opacity .5s var(--o3); }
+.it[data-on] .win::after { opacity: .12; transition: opacity .62s var(--o2); }
+
+/* Номер и слово: правый край слова — у правого края карточки (−6 px), у активной — на 100 px дальше */
+.lbl { position: absolute; right: calc(7 * var(--u)); top: calc(50% + 7 * var(--u)); display: flex; align-items: flex-start; gap: calc(16 * var(--u)); pointer-events: none;
+	transform: translate3d(0, -50%, 0); transition: transform .5s var(--o3); }
+.it[data-on] .lbl { transform: translate3d(calc(106.3 * var(--u)), -50%, 0); transition: transform .5s var(--o2); }
+.it:last-child[data-on] .lbl { transform: translate3d(calc(42 * var(--u)), -50%, 0); }
+.num { font-weight: 300; font-size: calc(20 * var(--u)); line-height: 1; letter-spacing: -.02em; margin-top: calc(-1 * var(--u)); transition: margin-top .5s var(--o3); }
+.it[data-on] .num { margin-top: calc(-7 * var(--u)); transition: margin-top .5s var(--o2); }
+.w {
+	font-family: 'Avenir Next Condensed', 'Arial Narrow', Impact, sans-serif; font-weight: 800; text-transform: uppercase;
+	font-size: calc(84 * var(--u)); line-height: .72; letter-spacing: -.075em; padding-right: .075em; white-space: nowrap;
+	transition: font-size .5s var(--o3);
+}
+.it[data-on] .w { font-size: calc(132 * var(--u)); transition: font-size .5s var(--o2); }
+
+/* Текст под активной карточкой */
+.info { position: absolute; left: 0; top: calc(100% + 55 * var(--u)); width: calc(425 * var(--u)); pointer-events: none; }
+.info p { font-size: calc(18 * var(--u)); line-height: calc(26 * var(--u)); text-indent: calc(94 * var(--u)); letter-spacing: -.032em; }
+.info a { display: inline-flex; align-items: center; gap: calc(12 * var(--u)); margin-top: calc(54 * var(--u)); font-weight: 700; font-size: calc(15 * var(--u)); line-height: 1; text-transform: uppercase; letter-spacing: .01em; }
+.info a svg { width: calc(6 * var(--u)); height: calc(10 * var(--u)); }
+.info p, .info a { opacity: 0; transition: opacity .25s var(--o2); }
+.it[data-on] .info { pointer-events: auto; }
+.it[data-on] .info p { opacity: 1; transition: opacity .4s var(--o2) .3s; }
+.it[data-on] .info a { opacity: 1; transition: opacity .4s var(--o2) .4s; }
+@media (hover: hover) and (pointer: fine) {
+	.info a:hover { text-decoration: underline; text-underline-offset: .2em; }
+}
+
+/* Телефон — в ролике его нет, раскладка придумана: столбик, активная карточка выше */
+@media (max-width: 767px) {
+	:root { --u: calc(100vw / 390); }
+	.more { height: auto; min-height: 0; padding: 40px 20px 60px; }
+	.lead { position: static; margin-bottom: 28px; gap: 14px; }
+	.lead svg { width: 40px; height: 40px; translate: none; }
+	.lead p { font-size: 40px; }
+	.strip { position: static; flex-direction: column; gap: 10px; }
+	.it { width: 100%; height: auto; translate: none; }
+	.card { position: relative; display: block; height: 260px; }
+	.win { clip-path: inset(85px 0); }
+	.card { transition: margin .5s var(--o3); }
+	.it:not([data-on]) .card { margin: -85px 0; }
+	.it { transition: none; }
+	.lbl { right: 10px; }
+	.it[data-on] .lbl, .it:last-child[data-on] .lbl { transform: translate3d(0, -50%, 0); }
+	.num { font-size: 14px; }
+	.w { font-size: 52px; }
+	.it[data-on] .w { font-size: 80px; }
+	.info { position: static; width: auto; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--o3); }
+	.info > div { overflow: hidden; }
+	.it[data-on] .info { grid-template-rows: 1fr; }
+	.info p { font-size: 16px; line-height: 23px; text-indent: 60px; padding-top: 18px; }
+	.info a { font-size: 13px; margin: 20px 0 14px; gap: 10px; }
+	.info a svg { width: 6px; height: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body>
+
+<section class="more" aria-labelledby="more-title">
+	<div class="lead">
+		<!-- Нейтральный знак вместо эмблемы оригинала -->
+		<svg viewBox="0 0 68 68" aria-hidden="true"><path d="M34 2 64 34 34 66 4 34Z" fill="#fff"/><circle cx="34" cy="34" r="9" fill="var(--red)"/></svg>
+		<p id="more-title">More from Kiss</p>
+	</div>
+
+	<ul class="strip" data-default="1">
+		<li class="it">
+			<a class="card" href="#">
+				<div class="win"><img src="media/residential-comedy.webp" alt="" width="1280" height="720"></div>
+				<span class="lbl"><span class="num">01.</span><span class="w">Life</span></span>
+			</a>
+			<div class="info"><div>
+				<p>Go behind the work to meet the people who make it, the studio that shapes them and the culture we build daily.</p>
+				<a href="#"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="m1 1 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Instagram</a>
+			</div></div>
+		</li>
+		<li class="it" data-on>
+			<a class="card" href="#">
+				<div class="win"><img src="media/alchemist-promo.webp" alt="" width="1280" height="720"></div>
+				<span class="lbl"><span class="num">02.</span><span class="w">Trends</span></span>
+			</a>
+			<div class="info"><div>
+				<p>Explore the cultural, strategic, and human forces shaping modern brands and interrogate the ones that are getting attention.</p>
+				<a href="#"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="m1 1 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Soul to Society Substack</a>
+			</div></div>
+		</li>
+		<li class="it">
+			<a class="card" href="#">
+				<div class="win"><img src="media/brand-film-dark-fantasy.webp" alt="" width="1280" height="720"></div>
+				<span class="lbl"><span class="num">03.</span><span class="w">Insight</span></span>
+			</a>
+			<div class="info"><div>
+				<p>Discover brand-led business growth and insights across brand strategy, C-suite alignment &amp; building commercial brand equity.</p>
+				<a href="#"><svg viewBox="0 0 6 10" aria-hidden="true"><path d="m1 1 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Brands That Kiss Newsletter</a>
+			</div></div>
+		</li>
+	</ul>
+</section>
+
+<script>
+(() => {
+	const strip = document.querySelector('.strip');
+	const items = [...strip.children];
+	const DEF = +strip.dataset.default;
+	const fine = matchMedia('(hover: hover) and (pointer: fine)');
+	let active = DEF;
+	const set = i => {
+		if (i === active) return;
+		active = i;
+		items.forEach((li, k) => li.toggleAttribute('data-on', k === i));
+	};
+	items.forEach((li, i) => {
+		const card = li.querySelector('.card');
+		li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') set(i); });
+		// Фокус с клавиатуры раскрывает карточку; фокус от касания — нет, иначе первое касание сразу уводит по ссылке
+		li.addEventListener('focusin', () => { if (li.querySelector(':focus-visible')) set(i); });
+		// Касание: первое раскрывает карточку, второе ведёт по ссылке
+		card.addEventListener('click', e => { if (!fine.matches && active !== i) { e.preventDefault(); set(i); } });
+	});
+	// Мышь ушла с полосы — снова средняя, как в ролике
+	strip.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') set(DEF); });
+})();
+</script>
+</body>
+</html>

@@ -188,7 +188,7 @@ const Header = () => {
 						</div>
 					</nav>
 
-					{/* Меню — по центру шапки (Антон, 02.12.2026); значок вырастает в карточку со ссылками (HeaderMenu) */}
+					{/* Меню — по центру шапки (Антон, 02.12.2026); из значка вырастает меню PrimeAsia (HeaderMenu) */}
 					<button
 						ref={menuButton}
 						type='button'
@@ -200,6 +200,9 @@ const Header = () => {
 						onClick={() => setMenuOpen(true)}
 						data-state={menuOpen ? 'open' : 'closed'}
 					>
+						<em data-type='bodyS' aria-hidden='true'>
+							Меню
+						</em>
 						<span aria-hidden='true' />
 						<span aria-hidden='true' />
 					</button>

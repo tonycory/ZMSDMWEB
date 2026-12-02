@@ -1,179 +1,567 @@
 // HeaderMenu Styles
 // ------------
-// Приём меню Flowty: светлая карточка, крупные ссылки, черта, мелкие ссылки, тёмная кнопка, крестик под карточкой.
-// Пропорции сняты с кадра превью (карточка ~500 px, скругление 28 px, поля ~60 px); шрифт наш Inter, цвета — движка.
-
-$ease: cubic-bezier(0.165, 0.84, 0.44, 1);
+// Копия бокового меню primeasialeather.com (kopii_refov/primeasia, замеры 02.12.2026). Сначала телефон:
+// белый лист съезжает сверху; от 1024 px — белая панель в правой половине (рамку ведёт JS), слева затемнение
+// со знаком студии. Числа таймингов — замеры оригинала; цвета — токены движка вместо цветов PrimeAsia.
 
 .jacket {
+	// Размеры оригинала: кнопка 50, отступ кнопки 10 (десктоп 25), строка ссылки 36 (десктоп 48)
+	--gm: 10px;
+	--gut: 10px;
+	--btn: 50px;
+	--bm: 10px;
+	--lh: 36px;
+	--sgs: 25px;
+	--r: 16px;
+	--sub-h: max(70svh, 520px);
+	--o2: cubic-bezier(0.215, 0.61, 0.355, 1);
+	--io4: cubic-bezier(0.86, 0, 0.07, 1);
+	--soft: cubic-bezier(0.4, 0.15, 0, 1);
+	// Заголовки: 25 px на 390, 32 px на 1440 — как у оригинала
+	--h3: calc(22.37px + 0.674vw);
+	--h4: calc(18.6px + 0.3635vw);
+
 	position: fixed;
 	inset: 0;
 	z-index: 13;
 	visibility: hidden;
-	opacity: 0;
-	font-family: var(--font-body);
-}
-
-.dim {
-	position: absolute;
-	inset: 0;
-	background: rgb(10 10 12 / 55%);
-	opacity: 0;
-}
-
-.card {
-	position: fixed;
-	top: 16px;
-	right: 16px;
-	display: flex;
-	flex-direction: column;
-	width: min(400px, calc(100vw - 32px));
-	max-height: calc(100svh - 120px);
-	padding: 36px 32px 32px;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	border-radius: 28px;
-	background: var(--brand-c5);
 	color: var(--brand-c4);
-	clip-path: inset(0 0 0 0 round 28px);
-	opacity: 0;
+	font-family: var(--font-body);
+	letter-spacing: -0.01em;
+	transition: visibility 0s linear 1.2s;
 
-	@include bp(m) {
-		width: 440px;
-		padding: 44px 44px 40px;
+	&[data-state='open'] {
+		visibility: visible;
+		transition-delay: 0s;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--brand-c1);
+		outline-offset: 3px;
+	}
+
+	@include bp(l) {
+		--bm: 25px;
+		--lh: 48px;
 	}
 }
 
-.main {
-	display: flex;
-	flex-direction: column;
+// Сброс тегов внутри меню — через :where(), чтобы не перебивать классы пунктов
+:where(.jacket) button {
+	font: inherit;
+	color: inherit;
+	letter-spacing: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+	cursor: pointer;
+	touch-action: manipulation;
+}
+
+:where(.jacket) a {
+	color: inherit;
+	text-decoration: none;
+}
+
+:where(.jacket) ul {
+	list-style: none;
 	margin: 0;
 	padding: 0;
-	list-style: none;
+}
 
-	// Наведённая ссылка остаётся чёрной, остальные бледнеют — как «Features» на кадре Flowty
-	@media (hover: hover) and (pointer: fine) {
-		&:hover .link {
-			color: alpha(--brand-c4, 45);
+// Затемнение фона: ease 0,64 с, задержка 0,215 с при открытии и 0,26 с при закрытии
+.bg {
+	position: absolute;
+	inset: 0;
+	background: rgb(113 111 106 / 75%);
+	opacity: 0;
+	cursor: pointer;
+	transition: opacity 0.64s ease 0.26s;
+
+	.jacket[data-state='open'] & {
+		opacity: 1;
+		transition-delay: 0.215s;
+	}
+}
+
+.mark {
+	display: none;
+	position: absolute;
+	left: 25%;
+	top: 50%;
+	opacity: 0;
+	transform: translate(-50%, -50%) scale(0.25);
+	transition:
+		opacity 0.4s var(--o2),
+		transform 0.4s var(--o2);
+
+	.jacket[data-state='open'] & {
+		opacity: 1;
+		transform: translate(-50%, -50%);
+	}
+
+	@include bp(l) {
+		display: block;
+	}
+}
+
+// Внутри .mark: у самого Logo свой размер и цвет с той же специфичностью
+.mark .logo {
+	display: block;
+	width: 14vw;
+	height: auto;
+	fill: var(--brand-c5);
+}
+
+// Белая панель десктопа: clip-path пишет JS, гаснет через 0,75 с после закрытия
+.sheet {
+	display: none;
+	position: fixed;
+	inset: 0;
+	background: var(--global-white);
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.4s var(--o2) 0.75s;
+
+	.jacket[data-state='open'] & {
+		opacity: 1;
+		transition: none;
+	}
+
+	@include bp(l) {
+		display: block;
+	}
+}
+
+.inner {
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: 1;
+	width: 100%;
+	height: var(--sub-h);
+	max-height: 100svh;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	background: var(--global-white);
+	border-radius: 0 0 var(--r) var(--r);
+	transform: translate3d(0, -100%, 0);
+	transition: transform 0.6s var(--io4);
+
+	.jacket[data-state='open'] & {
+		transform: translateZ(0);
+	}
+
+	@include bp(l) {
+		width: calc(50vw - var(--gut) / 2);
+		height: 100%;
+		max-height: none;
+		overflow: visible;
+		background: none;
+		border-radius: 0;
+		transform: none;
+		transition: none;
+
+		.jacket[data-state='open'] & {
+			transform: none;
+		}
+	}
+}
+
+// Крестик: круг акцентного цвета, растёт из нуля (телефон — через 0,5 с, десктоп — через 0,2 с)
+.close {
+	position: absolute;
+	right: var(--bm);
+	top: var(--bm);
+	z-index: 1;
+	flex: none;
+	width: var(--btn);
+	height: var(--btn);
+	display: grid;
+	place-items: center;
+	border-radius: 50%;
+	color: var(--global-white);
+	transform: scale(0);
+	transition: transform 0.4s var(--o2) 0s;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: var(--brand-c1);
+	}
+
+	svg {
+		position: relative;
+		width: 20px;
+		height: 20px;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 1.6;
+	}
+
+	// Подпись «Закрыть» слева от кнопки — только на десктопе
+	&::after {
+		content: 'Закрыть';
+		display: none;
+		position: absolute;
+		right: calc(100% + var(--sgs));
+		top: 50%;
+		margin-top: -0.6em;
+		color: var(--brand-c4);
+		font-size: 14px;
+		white-space: nowrap;
+		opacity: 0;
+		transform: translate3d(0, 8px, 0);
+		transition:
+			opacity 0.4s var(--o2),
+			transform 0s linear 0.4s;
+	}
+
+	.jacket[data-state='open'] & {
+		transform: scale(1);
+		transition-delay: 0.5s;
+	}
+
+	.jacket[data-state='open'] &::after {
+		opacity: 1;
+		transform: none;
+		transition:
+			opacity 0.4s var(--o2) 0.6s,
+			transform 0.4s var(--o2) 0.6s;
+	}
+
+	@include bp(l) {
+		transition: transform 0.4s var(--o2) 0.2s;
+
+		&::after {
+			display: block;
 		}
 
-		&:hover .link:hover {
-			color: var(--brand-c4);
+		.jacket[data-state='open'] & {
+			transition-delay: 0.2s;
 		}
+	}
+}
+
+// Пункты: задержка 0,4 с + 0,08 с на пункт, прозрачность 0,5 с, подъём на 16px за 0,6 с
+.links {
+	padding-left: calc(var(--gm) * 2);
+	padding-top: calc(var(--bm) + var(--btn) / 2 - var(--lh) / 2);
+
+	li {
+		// Номер пункта приходит из разметки (style='--i: N'); здесь — значение по умолчанию
+		--i: 0;
+		--d: calc(0.4s + var(--i) * 0.08s);
+	}
+
+	@include bp(l) {
+		padding-left: var(--sgs);
 	}
 }
 
 .link {
-	display: inline-block;
-	padding: 2px 0;
-	border: 0;
-	background: none;
-	color: var(--brand-c4);
-	font: inherit;
-	font-size: 28px;
-	font-weight: var(--weight-medium);
-	line-height: 1.2;
-	letter-spacing: -0.03em;
-	text-align: left;
-	cursor: pointer;
-	transition: color 0.3s $ease;
-
-	@include bp(m) {
-		font-size: 32px;
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--brand-c1);
-		outline-offset: 2px;
-		border-radius: 4px;
-	}
-}
-
-.line {
-	height: 1px;
-	margin: 28px 0 20px;
-	background: alpha(--brand-c4, 15);
-}
-
-.sub {
+	position: relative;
 	display: flex;
-	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: 6px 24px;
-	font-size: 15px;
-	font-weight: var(--weight-medium);
+	align-items: center;
+	height: var(--lh);
+	font-size: var(--h3);
+	line-height: 1.08;
+	font-weight: 400;
 	letter-spacing: -0.01em;
+	white-space: nowrap;
+	opacity: 0;
+	transform: translate3d(0, 16px, 0);
+	transition:
+		color 0.4s var(--o2),
+		opacity 0.4s var(--o2),
+		transform 0s linear 0.4s;
 
-	a {
-		color: var(--brand-c4);
-		transition: opacity 0.3s;
-
-		&:focus-visible {
-			outline: 2px solid var(--brand-c1);
-			outline-offset: 2px;
-		}
-	}
-
-	@media (hover: hover) and (pointer: fine) {
-		a:hover {
-			opacity: 0.5;
-		}
-	}
-}
-
-.talk {
-	height: 52px;
-	margin-top: 28px;
-	border: 0;
-	border-radius: 16px;
-	background: var(--brand-c4);
-	color: var(--brand-c5);
-	font: inherit;
-	font-size: 16px;
-	font-weight: var(--weight-medium);
-	cursor: pointer;
-	transition: background-color 0.3s $ease;
-
-	&:focus-visible {
-		outline: 2px solid var(--brand-c1);
-		outline-offset: 3px;
+	.jacket[data-state='open'] & {
+		opacity: 1;
+		transform: translateZ(0);
+		transition:
+			color 0.4s var(--o2),
+			opacity 0.5s var(--o2) var(--d),
+			transform 0.6s var(--o2) var(--d);
 	}
 
 	@media (hover: hover) and (pointer: fine) {
 		&:hover {
-			background: var(--brand-c1);
+			color: alpha(--brand-c4, 50);
 		}
 	}
 }
 
-.x {
-	position: fixed;
-	top: 0;
-	left: 50%;
+.row {
 	display: flex;
 	align-items: center;
-	justify-content: center;
-	width: 48px;
-	height: 48px;
-	border: 1px solid rgb(255 255 255 / 12%);
-	border-radius: 50%;
-	background: rgb(30 30 34 / 85%);
-	color: var(--global-white);
-	cursor: pointer;
-	translate: -50% 0;
-	opacity: 0;
+	width: 100%;
+	margin-top: auto;
+}
 
-	svg {
-		width: 16px;
-		height: 16px;
-		fill: none;
-		stroke: currentcolor;
-		stroke-width: 1.5;
-		stroke-linecap: round;
+.sublinks {
+	flex: 1;
+	font-size: 16px;
+	padding: calc(var(--gm) * 2);
+
+	a {
+		position: relative;
+		display: inline-block;
+		font-variant-numeric: tabular-nums;
+		opacity: 0;
+		transform: translate3d(0, 8px, 0);
+		transition:
+			opacity 0.4s var(--o2),
+			transform 0s linear 0.4s;
+
+		// Черта под ссылкой: уходит вправо, приходит слева
+		&::after {
+			content: '';
+			position: absolute;
+			left: 0;
+			bottom: 0;
+			width: 100%;
+			height: 1px;
+			background: currentcolor;
+			transform: scaleX(0);
+			transform-origin: right center;
+			transition: transform 0.4s var(--o2);
+		}
 	}
 
-	&:focus-visible {
-		outline: 2px solid var(--global-white);
-		outline-offset: 3px;
+	.jacket[data-state='open'] & a {
+		opacity: 1;
+		transform: translateZ(0);
+		transition:
+			opacity 0.5s var(--o2) 0.6s,
+			transform 0.6s var(--o2) 0.6s;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		a:hover::after {
+			transform: scaleX(1);
+			transform-origin: left center;
+		}
+	}
+
+	@include bp(l) {
+		flex: none;
+		padding: var(--bm) var(--sgs);
+	}
+}
+
+.socials {
+	display: flex;
+	align-items: center;
+	gap: var(--gut);
+	padding-right: calc(var(--gm) * 3);
+
+	a {
+		width: var(--btn);
+		height: var(--btn);
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: var(--brand-c5);
+		opacity: 0;
+		transform: scale(0.25);
+		transition:
+			opacity 0.4s var(--o2),
+			transform 0.4s var(--o2);
+	}
+
+	svg {
+		width: 20px;
+		height: 20px;
+		fill: currentcolor;
+	}
+
+	.jacket[data-state='open'] & a {
+		opacity: 1;
+		transform: scale(1);
+		transition-delay: 0.8s;
+	}
+
+	@include bp(l) {
+		margin-left: auto;
+		padding-right: 35px;
+	}
+}
+
+.bottom {
+	flex: none;
+	width: 100%;
+	padding: 0 var(--gm);
+
+	@include bp(l) {
+		padding: 0 calc(var(--gm) * 2) calc(var(--gm) * 2) var(--gm);
+	}
+}
+
+// Карточка «Обсудить проект»: рамка раскрывается от inset(48px), 0,6 с с задержкой 0,8 с
+.card {
+	position: relative;
+	isolation: isolate;
+	// Подложка заголовка растянута на весь экран — без обрезки она раздувала бы прокрутку листа
+	overflow: hidden;
+	width: 100%;
+	height: 112px;
+	padding: 16px;
+	color: var(--global-white);
+	clip-path: inset(48px round var(--r));
+	opacity: 0;
+	transform: translate3d(0, 48px, 0);
+	transition:
+		opacity 0.3s var(--o2),
+		transform 0s linear 0.4s,
+		clip-path 0s linear 0.4s;
+
+	.jacket[data-state='open'] & {
+		clip-path: inset(0 round var(--r));
+		opacity: 1;
+		transform: translateZ(0);
+		transition:
+			opacity 0.6s var(--o2) 0.8s,
+			clip-path 0.6s var(--o2) 0.8s,
+			transform 0.6s var(--o2) 0.8s;
+	}
+
+	@include bp(l) {
+		height: calc(33.333svh - var(--gm) * 2);
+	}
+}
+
+.media {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	overflow: hidden;
+	border-radius: var(--r);
+	background: var(--brand-c3);
+
+	img {
+		object-fit: cover;
+		transition: transform 0.4s var(--o2);
+	}
+
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: rgb(0 0 0 / 30%);
+		transition: opacity 0.4s var(--o2);
+	}
+}
+
+// Вся карточка — одна кнопка: подложка заголовка растянута, рамка карточки её обрезает
+.title {
+	position: relative;
+	font-size: var(--h4);
+	line-height: 1.08;
+	font-weight: 400;
+	text-align: left;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: -100vh -100vw;
+	}
+}
+
+.go {
+	position: absolute;
+	right: 16px;
+	bottom: 16px;
+	width: var(--btn);
+	height: var(--btn);
+	display: grid;
+	place-items: center;
+	overflow: hidden;
+	border-radius: 50%;
+	color: var(--brand-c4);
+	pointer-events: none;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		background: var(--global-white);
+		transition: transform 0.4s var(--o2);
+	}
+
+	svg {
+		position: absolute;
+		left: calc(50% - 7.5px);
+		top: calc(50% - 6px);
+		width: 15px;
+		height: 12px;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 1.4;
+		transition: transform 0.4s var(--soft);
+	}
+
+	svg[data-clone] {
+		transform: translate(-80px);
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.card:hover .media img {
+		transform: scale(1.025) translateZ(0);
+	}
+
+	.card:hover .media::after {
+		opacity: 0.6;
+	}
+
+	.card:hover .go::before {
+		transform: scale(1.1) translateZ(0);
+	}
+
+	.card:hover .go svg {
+		transform: translate(80px);
+	}
+
+	.card:hover .go svg[data-clone] {
+		transform: translate(0);
+	}
+}
+
+// Ручка листа на телефоне
+.drag {
+	position: relative;
+	flex: none;
+	width: 100%;
+	padding: 24px 0 16px;
+
+	&::before {
+		content: '';
+		position: absolute;
+		left: 50%;
+		translate: -50% 0;
+		width: 30%;
+		height: 4px;
+		border-radius: 4px;
+		background: alpha(--brand-c4, 15);
+	}
+
+	@include bp(l) {
+		display: none;
+	}
+}
+
+// Без движения: всё появляется сразу. Та же специфичность, что у правил открытия, и стоит после них — поэтому побеждает
+@media (prefers-reduced-motion: reduce) {
+	.jacket[data-state] :is(.bg, .mark, .sheet, .inner, .close, .link, .sublinks a, .socials a, .card),
+	.jacket[data-state] :is(.close)::after {
+		transition-duration: 0.01s;
+		transition-delay: 0s;
 	}
 }
