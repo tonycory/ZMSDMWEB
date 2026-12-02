@@ -1,0 +1,353 @@
+// ZamesWorks Styles
+// ------------
+// Приём ленты работ itsasidejob.com. Числа — замер оригинала при 1440 (kopii_refov/_razbor/sj_all.css):
+// поля 2,75vw, подписи 2,3vw, заголовок 5,8vw, лента 20vw высотой, карточка 35vw, тени.
+// Шрифт — наш Inter, акцент — синий движка. Телефон — база, компьютер — от bp(m).
+// Высота блока растёт с числом работ (--stretch-*, считается в index.tsx): лента стоит по центру экрана,
+// пока блок прокручивается, и идёт с той же скоростью на пиксель прокрутки, что у оригинала с 4 карточками.
+
+.jacket {
+	--stretch-s: 1;
+	--stretch-l: 1;
+	--car-h: 30vw;
+
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: calc(var(--stretch-s) * (100svh + var(--car-h)) - var(--car-h));
+	padding: 10vw 7vw calc(7vw + 8svh);
+	background: var(--brand-c5);
+	color: var(--brand-c4);
+	font-family: var(--font-body);
+	font-weight: var(--weight-semi);
+	overflow-x: clip;
+
+	@include bp(m) {
+		--car-h: 20vw;
+
+		min-height: calc(var(--stretch-l) * (100svh + var(--car-h)) - var(--car-h));
+		padding: 4vw 2.75vw calc(3vw + 8svh);
+	}
+}
+
+.m {
+	margin: 0;
+	font-size: 6vw;
+	line-height: 1;
+	letter-spacing: -0.045em;
+
+	@include bp(m) {
+		font-size: 2.3vw;
+	}
+}
+
+.labRow {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 4vw;
+	margin-bottom: 3vw;
+
+	@include bp(m) {
+		margin-bottom: 5vw;
+	}
+}
+
+.lab {
+	display: flex;
+	align-items: center;
+	gap: 1.5vw;
+
+	@include bp(m) {
+		gap: 1vw;
+	}
+}
+
+.sq {
+	flex: none;
+	width: 5vw;
+	height: 5vw;
+	border-radius: 0.5vw;
+	background: var(--brand-c1);
+	box-shadow: 0 0 1vw 0.5vw alpha(--brand-c1, 10);
+
+	@include bp(m) {
+		width: 1.8vw;
+		height: 1.8vw;
+		border-radius: 0.2vw;
+	}
+}
+
+// ---------- заголовок и текст ----------
+.body {
+	position: relative;
+	z-index: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10vw;
+
+	@include bp(m) {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: 1.3889vw;
+	}
+}
+
+.lt {
+	margin: 10vw 0 0;
+	font-size: 13vw;
+	line-height: 0.8;
+	letter-spacing: -0.04em;
+
+	@include bp(m) {
+		grid-column: 1 / span 3;
+		margin: 0;
+		font-size: 5.8vw;
+	}
+}
+
+// Окно строки: слово поднимается из-под нижнего края
+.cl {
+	position: relative;
+	display: inline-block;
+	margin: -0.05em -0.08em;
+	padding: 0.05em 0.08em;
+	overflow: clip;
+	line-height: inherit;
+	vertical-align: top;
+}
+
+.ln {
+	display: inline-block;
+	transform: translateY(110%);
+	will-change: transform;
+}
+
+.text {
+	margin: 0;
+	max-width: 32ch;
+	font-size: 4.3vw;
+	line-height: 1.2;
+	letter-spacing: -0.03em;
+
+	@include bp(m) {
+		grid-column: 7 / span 5;
+		font-size: 2.3vw;
+		line-height: 1;
+		letter-spacing: -0.055em;
+	}
+}
+
+// ---------- лента: стоит по центру экрана, пока блок прокручивается ----------
+.rail {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+
+.stage {
+	position: sticky;
+	top: 0;
+	height: 100vh;
+	height: 100svh;
+}
+
+.car {
+	position: absolute;
+	top: 50%;
+	right: 0;
+	left: 0;
+	height: var(--car-h);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	perspective: 1200px;
+	transform: translateY(-50%);
+}
+
+.wc {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	width: 50vw;
+	height: 100%;
+	transform: translate(-50%, 0) translate3d(200vw, 0, 0);
+	transform-style: preserve-3d;
+	will-change: transform;
+
+	@include bp(m) {
+		width: 35vw;
+	}
+}
+
+.bob,
+.lift {
+	width: 100%;
+	height: 100%;
+	transform-style: preserve-3d;
+	will-change: transform;
+}
+
+.card {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	border-radius: 0.5vw;
+	background: alpha(--brand-c4, 8);
+	box-shadow:
+		0 2vw 3vw 0 rgb(17 17 15 / 30%),
+		0 4.4vw 7.2vw 0 rgb(17 17 15 / 16.5%);
+	pointer-events: auto;
+	color: var(--brand-c5);
+
+	@include bp(m) {
+		border-radius: 0.25vw;
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--brand-c1);
+		outline-offset: 0.6vw;
+	}
+}
+
+.img {
+	object-fit: cover;
+}
+
+.dim {
+	position: absolute;
+	inset: 0;
+	background: var(--global-black);
+	opacity: 0;
+}
+
+// Подпись: на касании видна всегда, мышью — у наведённой карточки
+.cap {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.8vw;
+	padding: 6vw 3vw 2.5vw;
+	background: linear-gradient(to top, rgb(0 0 0 / 55%), rgb(0 0 0 / 0%));
+	font-size: 3.4vw;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	transition: opacity 0.3s cubic-bezier(0, 0, 0.2, 1);
+
+	@include bp(m) {
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 2vw;
+		padding: 3vw 1.2vw 1vw;
+		font-size: 1.1vw;
+	}
+}
+
+.kind {
+	opacity: 0.7;
+
+	@include bp(m) {
+		white-space: nowrap;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cap {
+		opacity: 0;
+	}
+
+	.card:hover .cap,
+	.card:focus-visible .cap {
+		opacity: 1;
+	}
+}
+
+// ---------- кнопка под лентой ----------
+.actions {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	justify-content: center;
+	margin-top: auto;
+	padding-top: 10vw;
+
+	@include bp(m) {
+		padding-top: 4vw;
+	}
+}
+
+.all {
+	display: inline-flex;
+	align-items: center;
+	height: 52px;
+	padding: 0 24px;
+	border-radius: 60px;
+	background: var(--brand-c4);
+	color: var(--brand-c5);
+	font-size: 16px;
+	font-weight: var(--weight-medium);
+	letter-spacing: -0.01em;
+	transition: background-color 0.3s;
+
+	&:focus-visible {
+		outline: 2px solid var(--brand-c1);
+		outline-offset: 4px;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.all:hover {
+		background: var(--brand-c1);
+	}
+}
+
+// ---------- без движения: сетка карточек вместо ленты ----------
+@media (prefers-reduced-motion: reduce) {
+	.jacket {
+		min-height: 0;
+	}
+
+	.ln {
+		transform: none;
+	}
+
+	.rail {
+		position: relative;
+		inset: auto;
+		margin-top: 8vw;
+		pointer-events: auto;
+	}
+
+	.stage {
+		position: static;
+		height: auto;
+	}
+
+	.car {
+		position: static;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 4vw;
+		height: auto;
+		perspective: none;
+		transform: none;
+	}
+
+	.wc {
+		position: relative;
+		left: auto;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		transform: none;
+	}
+}

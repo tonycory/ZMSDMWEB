@@ -46,11 +46,30 @@ const Header = () => {
 		let scroller: Element | null = null;
 		let opacity = -1;
 
+		// Приём шапки itsasidejob.com: цвет — по секции, что сейчас под серединой шапки.
+		// Секция с data-nav='light' (тёмный фон) красит шапку светлым, 'dark' — тёмным; без метки — тон страницы
+		const syncNavTone = () => {
+			const box = header.getBoundingClientRect();
+			const mid = box.top + box.height / 2;
+			let tone: string | undefined;
+			for (const section of document.querySelectorAll<HTMLElement>('#page [data-nav]')) {
+				const r = section.getBoundingClientRect();
+				if (r.top <= mid && r.bottom > mid) {
+					tone = section.dataset.nav;
+					break;
+				}
+			}
+			if (header.dataset.navTone === tone) return;
+			if (tone) header.dataset.navTone = tone;
+			else delete header.dataset.navTone;
+		};
+
 		// Reads the Lenis scroller when present, else the window; ignores scrolls outside #page
 		const update = (event?: Event) => {
 			const target = event?.target;
 			if (target instanceof Element && !target.closest('#page')) return;
 			if (!scroller?.isConnected) scroller = document.querySelector('#page .lenis');
+			syncNavTone();
 			const scroll = scroller ? scroller.scrollTop : window.scrollY;
 			const progress = Math.max(0, Math.min(1, scroll / 96));
 			const next = progress * progress * (3 - 2 * progress);
@@ -85,14 +104,16 @@ const Header = () => {
 			}
 
 			header.dataset.headerEntrance = 'waiting';
+			// Появление — как у шапки itsasidejob.com: сдвиг 0,75vw, 0,9 с, power4.out, пауза 0,2 с
 			const entrance = gsap.fromTo(
 				header,
-				{ y: -24, autoAlpha: 0 },
+				{ y: '-0.75vw', autoAlpha: 0 },
 				{
 					y: 0,
 					autoAlpha: 1,
-					duration: 0.7,
-					ease: 'power3.out',
+					duration: 0.9,
+					delay: 0.2,
+					ease: 'power4.out',
 					paused: true,
 					onStart: () => {
 						header.dataset.headerEntrance = 'entering';
@@ -162,39 +183,49 @@ const Header = () => {
 					</nav>
 
 					<nav className={s.right} aria-label='Разделы'>
+						{/* Группа меню: наведённый пункт растёт, соседи гаснут — приём itsasidejob.com */}
+						<div className={s.group}>
+							<button
+								type='button'
+								aria-label='Открыть раздел «Студия»'
+								aria-haspopup='dialog'
+								aria-expanded={profileOpen}
+								aria-controls='profile-panel'
+								onClick={() => setProfileOpen(true)}
+								data-type='bodyS'
+							>
+								Студия
+							</button>
+							<Link
+								href='/projects'
+								onNavigate={() => {
+									// NOTE • The ribbon lives on between pages, so it would reopen on whichever view was left;
+									// the Projects link always lands on Featured
+									showFeaturedProjects(!/^\/projects\/?$/.test(pathname));
+									prepareNavigationScene('/projects');
+								}}
+								aria-current={/^\/projects\/?$/.test(pathname) ? 'page' : undefined}
+								data-type='bodyS'
+							>
+								Работы
+							</Link>
+						</div>
 						<button
 							type='button'
-							aria-label='Открыть раздел «Студия»'
-							aria-haspopup='dialog'
-							aria-expanded={profileOpen}
-							aria-controls='profile-panel'
-							onClick={() => setProfileOpen(true)}
-							data-type='bodyS'
-						>
-							Студия
-						</button>
-						<Link
-							href='/projects'
-							onNavigate={() => {
-								// NOTE • The ribbon lives on between pages, so it would reopen on whichever view was left;
-								// the Projects link always lands on Featured
-								showFeaturedProjects(!/^\/projects\/?$/.test(pathname));
-								prepareNavigationScene('/projects');
-							}}
-							aria-current={/^\/projects\/?$/.test(pathname) ? 'page' : undefined}
-							data-type='bodyS'
-						>
-							Работы
-						</Link>
-						<button
-							type='button'
-							aria-label='Открыть форму заявки'
+							className={s.cta}
+							aria-label='Обсудить проект — открыть форму заявки'
 							aria-haspopup='dialog'
 							aria-expanded={contactOpen}
 							onClick={() => setContactOpen(true)}
 							data-type='bodyS'
 						>
-							Обсудить проект
+							<span className={s.ic} aria-hidden='true' />
+							<span className={s.clip}>
+								<span className={s.from}>Обсудить проект</span>
+								<span className={s.to} aria-hidden='true'>
+									Обсудить проект
+								</span>
+							</span>
 						</button>
 					</nav>
 				</header>

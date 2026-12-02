@@ -1,6 +1,9 @@
 // Styles: Header
 // ------------
 
+// Кривая шапки itsasidejob.com
+$ease-sj: cubic-bezier(0.165, 0.84, 0.44, 1);
+
 @keyframes availability-pulse {
 	0% {
 		opacity: 0.6;
@@ -26,7 +29,21 @@
 		--header-inverse: var(--brand-c4);
 	}
 
-	.logo { fill: var(--header-foreground); }
+	// Цвет по секции под шапкой (data-nav у секции) — перекрывает тон страницы, как у itsasidejob.com
+	&[data-nav-tone='light'] {
+		--header-foreground: var(--global-white);
+		--header-inverse: var(--brand-c4);
+	}
+
+	&[data-nav-tone='dark'] {
+		--header-foreground: var(--brand-c4);
+		--header-inverse: var(--global-white);
+	}
+
+	.logo {
+		fill: var(--header-foreground);
+		transition: fill 0.5s $ease-sj;
+	}
 
 	position: fixed;
 	pointer-events: none;
@@ -81,6 +98,7 @@
 			gap: var(--gap-xs);
 			font-style: normal;
 			color: var(--header-foreground);
+			transition: color 0.5s $ease-sj;
 
 			&::before {
 				content: '';
@@ -123,60 +141,143 @@
 
 	display: flex;
 	align-items: center;
-	transform: translateX(var(--pad));
+	gap: var(--gap-s);
+
+	// Уже 400 px три пункта не помещаются с обычными отступами — сжимаю их
+	@include bpd(sm) {
+		gap: 0;
+	}
+}
+
+// Меню: наведённый пункт растёт до 1,05, соседи гаснут до 0,28 — приём itsasidejob.com
+.group {
+	display: flex;
+	align-items: center;
 
 	button,
 	a {
 		cursor: pointer;
 		user-select: none;
-		position: relative;
-		isolation: isolate;
-
 		display: flex;
 		padding: var(--pad);
-
 		color: var(--header-foreground);
 
-		// NOTE • Block reveal — a block wipes in from the left behind the text on
-		// hover, then carries on out to the right on unhover
-		&::before {
-			content: '';
-			position: absolute;
-			// Hug the text line, not the padded hit area — a hair wider than the word
-			inset-block: var(--pad);
-			inset-inline: calc(var(--pad) - 0.25em);
-			z-index: -1;
-
-			background: var(--header-foreground);
-			transform: scaleX(0);
-			transform-origin: right center;
-			transition: transform var(--time-m) var(--easing-bezzy);
+		@include bpd(sm) {
+			padding: var(--pad) 6px;
 		}
-
-		@media (hover: hover) {
-			&:hover {
-				color: var(--header-inverse);
-
-				&::before {
-					transform: scaleX(1);
-					transform-origin: left center;
-				}
-			}
-		}
+		transition:
+			color 0.5s $ease-sj,
+			opacity 0.6s $ease-sj,
+			scale 0.8s $ease-sj;
 
 		&:focus-visible {
-			color: var(--header-inverse);
+			outline: 1px solid var(--header-foreground);
+			outline-offset: -2px;
+		}
+	}
 
-			&::before {
-				transform: scaleX(1);
-				transform-origin: left center;
-			}
+	@media (hover: hover) and (pointer: fine) {
+		&:hover > * {
+			opacity: 0.28;
 		}
 
-		@media (prefers-reduced-motion: reduce) {
-			&,
-			&::before { transition-duration: 0s; }
+		&:hover > *:hover {
+			opacity: 1;
+			scale: 1.05;
 		}
+	}
+}
+
+// Кнопка заявки: квадратик скругляется, поворачивается и сжимается, надпись прокручивается вверх
+.cta {
+	--ic: 18px;
+
+	cursor: pointer;
+	user-select: none;
+	touch-action: manipulation;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	border-radius: 6px;
+
+	// Квадратик живёт только наведением мыши; на узком экране он убран, чтобы шапка вмещалась в строку
+	@include bp(m) {
+		padding: 6px 12px 6px 8px;
+	}
+	background: var(--brand-c1);
+	color: var(--global-white);
+	box-shadow: 0 0 1vw 0.5vw alpha(--brand-c1, 15);
+
+	&:focus-visible {
+		outline: 2px solid var(--header-foreground);
+		outline-offset: 3px;
+	}
+}
+
+.ic {
+	display: none;
+	flex: none;
+
+	@include bp(m) {
+		display: block;
+	}
+
+	width: var(--ic);
+	height: var(--ic);
+	border-radius: 3px;
+	background: var(--global-white);
+	transition:
+		border-radius 0.35s $ease-sj,
+		scale 0.35s $ease-sj,
+		rotate 0.35s $ease-sj;
+}
+
+.clip {
+	position: relative;
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	line-height: 1.2;
+}
+
+.from,
+.to {
+	display: block;
+	transition: transform 0.35s $ease-sj;
+}
+
+.to {
+	position: absolute;
+	top: 0;
+	left: 0;
+	transform: translateY(110%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cta:hover .ic {
+		border-radius: calc(var(--ic) / 2);
+		rotate: 20deg;
+		scale: 0.7;
+	}
+
+	.cta:hover .from {
+		transform: translateY(-110%);
+	}
+
+	.cta:hover .to {
+		transform: translateY(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.group button,
+	.group a,
+	.logo,
+	.ic,
+	.from,
+	.to {
+		transition-duration: 0s;
 	}
 }
 
