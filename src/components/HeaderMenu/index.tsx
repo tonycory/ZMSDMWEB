@@ -4,6 +4,7 @@
 // ------------
 import { PHONE, TELEGRAM } from '@cms/local/zameskino';
 import Logo from '@parts/Logo';
+import { isEngineHref, siteHref } from '@utils/liveSite';
 import { gsap } from 'gsap';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -17,16 +18,16 @@ import s from './styles.module.scss';
 
 // Data
 // ------------
-// NOTE • Состав и порядок — от Антона (02.12.2026). Страниц, которых ещё нет, пока ведут на 404.
+// NOTE • Состав и порядок — от Антона (02.12.2026). Страниц, которых в движке ещё нет, ведут на zameskino.com (siteHref).
 // «О нас» открывает панель «Студия», а не страницу. Подменю с карточками (как у PrimeAsia) пока нет — нет содержимого.
 const LINKS = [
-	{ label: 'Работы', href: '/projects' },
-	{ label: 'Услуги и цены', href: '/ceny' },
-	{ label: 'Девелоперам', href: '/industrii/developeram' },
-	{ label: 'Обучение', href: '/obuchenie_video_ii' },
-	{ label: 'Блог', href: '/blog' },
+	{ label: 'Работы', href: siteHref('/projects') },
+	{ label: 'Услуги и цены', href: siteHref('/ceny') },
+	{ label: 'Девелоперам', href: siteHref('/industrii/developeram') },
+	{ label: 'Обучение', href: siteHref('/obuchenie_video_ii') },
+	{ label: 'Блог', href: siteHref('/blog') },
 	{ label: 'О нас', href: null },
-	{ label: 'В команду', href: '/vakansii' },
+	{ label: 'В команду', href: siteHref('/vakansii') },
 ];
 const PHONE_HREF = `tel:${PHONE.replace(/[^\d+]/g, '')}`;
 
@@ -181,10 +182,20 @@ const HeaderMenu = ({ isOpen, trigger, onClose, onAbout, onTalk }: I.HeaderMenuP
 					<ul className={s.links}>
 						{LINKS.map((l, i) => (
 							<li key={l.label} style={{ '--i': i } as CSSProperties}>
-								{l.href ? (
+								{l.href && isEngineHref(l.href) ? (
 									<Link href={l.href} className={s.link} onClick={onClose}>
 										{l.label}
 									</Link>
+								) : l.href ? (
+									<a
+										href={l.href}
+										className={s.link}
+										target='_blank'
+										rel='noopener noreferrer'
+										onClick={onClose}
+									>
+										{l.label}
+									</a>
 								) : (
 									<button
 										type='button'

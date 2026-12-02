@@ -4,6 +4,7 @@
 // ------------
 import Logo from '@parts/Logo';
 import { cn } from '@utils/cn';
+import { isEngineHref, siteHref } from '@utils/liveSite';
 import { usePanelOpen, widthQuery } from '@utils/zamesPanel';
 import { gsap } from 'gsap';
 import Link from 'next/link';
@@ -17,7 +18,7 @@ import s from './styles.module.scss';
 // Data
 // ------------
 // NOTE • Тексты и ссылки — из подвала стейджа v08 («Обсудим ваш проект?», «Разделы и документы»).
-// Страниц, которых в этом движке ещё нет, ссылки ведут на будущие адреса — сейчас там страница 404.
+// Страниц, которых в этом движке ещё нет, ссылки ведут на те же страницы zameskino.com (siteHref в Item).
 const SINGLES = [
 	{ label: 'Работы', href: '/projects' },
 	{ label: 'Услуги и цены', href: '/ceny' },
@@ -66,18 +67,18 @@ const PANEL_ZOOM = 0.1;
 // Helpers
 // ------------
 const clamp = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
-const isInternal = (href: string) => href.startsWith('/');
-
-const Item = ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) =>
-	isInternal(href) ? (
-		<Link href={href} className={className}>
+const Item = ({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) => {
+	const url = siteHref(href);
+	return isEngineHref(url) ? (
+		<Link href={url} className={className}>
 			{children}
 		</Link>
 	) : (
-		<a href={href} className={className} target='_blank' rel='noopener'>
+		<a href={url} className={className} target='_blank' rel='noopener'>
 			{children}
 		</a>
 	);
+};
 
 const Arrow = () => (
 	<svg viewBox='0 0 16 16' fill='none' stroke='currentColor' strokeWidth='1.6' aria-hidden='true'>
